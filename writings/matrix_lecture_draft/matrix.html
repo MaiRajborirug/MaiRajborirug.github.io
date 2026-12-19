@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix Lecture Deck</title>
+<style>
+  :root {
+    --blue: #2563a8; --ink: #111; --muted: #5b6672; --box: #dbe8f5; --hl: #ffe08a;
+    --i: #1f9d55; --j: #d64545; --sq: rgba(255, 196, 0, .35); --orange: #f07b2b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #d9dde2; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+           background: #fff; transform-origin: center center; overflow: hidden;
+           font: 27px/1.4 "Times New Roman", Times, serif; color: var(--ink);
+           box-shadow: 0 4px 30px rgba(0,0,0,.15); }
+  .slide { position: absolute; inset: 0; padding: 34px 60px 50px; display: none; }
+  .slide.active { display: block; }
+  h1 { font-weight: normal; color: var(--blue); font-size: 52px; text-align: center;
+       margin: 170px 0 70px; line-height: 1.15; }
+  h2 { font-weight: normal; color: var(--blue); font-size: 40px; margin: 0 0 16px; }
+  h3 { color: var(--blue); font-size: 26px; margin: 10px 0 6px; }
+  .author { text-align: center; line-height: 1.6; }
+  .lbl { color: var(--blue); font-weight: bold; }
+  .muted { color: var(--muted); }
+  .small { font-size: 23px; }
+  .center { text-align: center; }
+  .box { background: var(--box); border: 1.5px solid #333; border-radius: 18px; padding: 12px 20px; }
+  .cols { display: flex; gap: 30px; align-items: flex-start; }
+  .cols > * { flex: 1; }
+  ul { margin: 6px 0; padding-left: 28px; } li { margin: 4px 0; }
+  table.t { border-collapse: collapse; font-size: 23px; width: 100%; }
+  table.t th, table.t td { border: 1px solid #b9c3cd; padding: 5px 10px; text-align: left; vertical-align: top; }
+  table.t th { background: #eef3f8; color: var(--blue); }
+  .key { background: var(--hl); padding: 0 6px; border-radius: 4px; }
+  .logo { position: absolute; right: 26px; top: 16px; text-align: center; font: bold 10px Arial, sans-serif; z-index: 5; }
+  .logo .dots { display: grid; grid-template-columns: 16px 16px; gap: 3px; margin: 0 auto 3px; width: 35px; }
+  .logo .dots span { width: 16px; height: 16px; border-radius: 50%; background: var(--orange); }
+  .logo .dots span:nth-child(2) { background: #222; }
+  .footer { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
+            font-size: 11px; color: #555; letter-spacing: .3px; z-index: 5; }
+  .pageno { position: absolute; right: 30px; bottom: 0; }
+  #nav { position: absolute; left: 20px; bottom: 6px; z-index: 6; display: flex; gap: 6px; }
+  #nav button { font-size: 14px; padding: 3px 10px; background: #eef2f6; color: #333; border: 1px solid #c5ccd3; }
+  #nav button.on { background: #f5c842; border-color: #c99a00; color: #222; }
+  #nav button.go { background: #fff; color: var(--blue); border-color: #9dbbe0; }
+  .notes { display: none; position: absolute; left: 60px; right: 60px; bottom: 44px; z-index: 7;
+           background: #fff6cf; border: 2px solid #d9a400; border-radius: 14px; padding: 6px 16px;
+           font: 20px/1.4 system-ui, sans-serif; color: #1d1d1d; }
+  body.show-notes .slide.active .notes, body.print .notes { display: block; }
+  .pg-side .notes { position: static; }
+  .notes p { margin: 3px 0; }
+  .notes .mat, .notes .eq { font-family: "Times New Roman", serif; }
+  .notes .eq { font-size: 24px; }
+  .notes > div { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: center; }
+  .notes > div > .eq, .notes > div > table { flex: none; white-space: nowrap; }
+  .notes > div > :not(.eq):not(table):not(svg) { flex: 1 1 260px; }
+  .note-only { visibility: hidden; }
+  body.show-notes .note-only { visibility: visible; }
+  .lab { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+  .lab > b:first-child { font-size: 24px; color: var(--j); line-height: 1; }
+
+  .mat { display: inline-grid; position: relative; padding: 2px 13px; column-gap: 16px; row-gap: 0;
+         vertical-align: middle; text-align: center; margin: 0 3px; }
+  .mat::before, .mat::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; border: 2px solid currentColor; }
+  .mat::before { left: 0; border-right: 0; } .mat::after { right: 0; border-left: 0; }
+  .mat .aug { border-left: 1.5px solid currentColor; padding-left: 12px; }
+  .mat .hl { background: var(--hl); }
+  .mat .new { color: var(--j); font-weight: bold; }
+  .eq { font-size: 28px; }
+
+  button { font: 18px system-ui, sans-serif; background: var(--blue); color: #fff; border: 0;
+           border-radius: 7px; padding: 6px 13px; cursor: pointer; }
+  button.ghost { background: #eef3f8; color: var(--blue); border: 1px solid #b9cde3; }
+  button:disabled { opacity: .4; cursor: default; }
+  input.num { width: 64px; font: 22px "Times New Roman", serif; text-align: center; padding: 2px;
+              border: 1px solid #9aa7b4; border-radius: 5px; }
+  input[type=range] { width: 260px; vertical-align: middle; }
+  .reveal { visibility: hidden; } .reveal.on { visibility: visible; }
+
+  .pg { display: flex; gap: 22px; align-items: flex-start; }
+  .pg canvas { width: 560px; height: 440px; border: 1px solid #d0d7de; border-radius: 10px; background: #fbfcfd; }
+  .pg-side { flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 22px; }
+  .pg-side .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .readout { background: #f4f7fa; border-radius: 8px; padding: 8px 12px; font-size: 21px; line-height: 1.45; }
+  .ihat { color: var(--i); font-weight: bold; } .jhat { color: var(--j); font-weight: bold; }
+  .warn { color: var(--j); font-weight: bold; }
+  canvas.plain { border: 1px solid #d0d7de; border-radius: 10px; background: #fbfcfd; }
+  iframe.demo { width: 1160px; height: 510px; border: 1px solid #c5ccd3; border-radius: 10px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 120px; }
+  .step { text-align: center; }
+  .step .op { font-size: 20px; color: var(--j); font-family: system-ui, sans-serif; }
+  .arrow { font-size: 30px; color: var(--muted); }
+  .ans { color: #0b6b3a; }
+  a { color: var(--blue); }
+
+  @page { size: 1280px 720px; margin: 0; }
+  body.print { overflow: visible; height: auto; background: #fff; }
+  body.print #stage { position: static; transform: none !important; width: 1280px; height: auto; overflow: visible; box-shadow: none; }
+  body.print .slide { display: block; position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page; }
+  body.print #nav { display: none; }
+  body.print .note-only { visibility: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ TITLE ============ -->
+<section class="slide">
+  <h1>Matrix: Tables of Numbers<br>that Move Space</h1>
+  <div class="author">
+    Pharuj Rajborirug, Ph.D. Candidate<br>
+    Faculty of Medicine, KMITL<br>
+    Pharuj.ra@kmitl.ac.th
+  </div>
+  <aside class="notes">
+    ← → move · <b>N</b> = note (grey = none on this page) · <b>F</b> = fullscreen. Buttons, sliders and number boxes are live.
+  </aside>
+</section>
+
+<!-- ============ OUTLINE ============ -->
+<section class="slide">
+  <h2>Outline</h2>
+  <div class="cols">
+    <ul>
+      <li>Warm-up: a 2-unknown CT scan</li>
+      <li>What is linear algebra? <b>Ax</b> = <b>y</b></li>
+      <li>Matrix multiplication: row · column</li>
+      <li>A matrix is a <b>transformation of space</b></li>
+      <li>Properties you can see: <b>AB</b> ≠ <b>BA</b>, inverse, determinant</li>
+      <li><b>Ax</b> = <b>y</b> and machine learning</li>
+      <li>Hinton's rods: intuition in 3D</li>
+    </ul>
+    <table class="t small">
+      <tr><th>Already learned</th><th>Used today for</th></tr>
+      <tr><td>Linear systems, augmented matrix, row operations</td><td><b>Ax</b> = <b>y</b>, solving, det = 0 cases</td></tr>
+      <tr><td>Vectors, î ĵ, dot product</td><td>Matrix multiplication, columns = where î ĵ land</td></tr>
+      <tr><th>Coming later</th><th>Where matrices appear</th></tr>
+      <tr><td>Statistics (regression), biomechanics, radiation physics</td><td><b>Ax</b> ≈ <b>y</b>, rotations, CT reconstruction</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ A2 CT ============ -->
+<section class="slide">
+  <h2>Warm-up: can you see inside without cutting?</h2>
+  <svg width="1160" height="300" viewBox="0 0 1160 300" font-family="Times New Roman" font-size="24">
+    <style>
+      .beam { stroke: #f2a900; stroke-width: 6; stroke-dasharray: 14 10; animation: flow 1s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+    </style>
+    <text x="10" y="30" fill="#2563a8">X-ray source</text>
+    <text x="930" y="30" fill="#2563a8">Detector</text>
+    <g>
+      <text x="4" y="100" font-size="30" fill="#d64545">20</text>
+      <circle cx="70" cy="90" r="18" fill="#f2a900"/><text x="40" y="140" font-size="22">Beam 1</text>
+      <line class="beam" x1="90" y1="90" x2="960" y2="90"/>
+      <rect x="300" y="55" width="160" height="70" fill="#9fc3e8" stroke="#333"/><text x="345" y="97">X: 1 cm</text>
+      <rect x="460" y="55" width="160" height="70" fill="#f3c6b6" stroke="#333"/><text x="505" y="97">Y: 1 cm</text>
+      <rect x="960" y="60" width="60" height="60" fill="#a3a3a3" stroke="#333"/><text x="1035" y="100" font-size="32" fill="#d64545">13</text>
+    </g>
+    <g>
+      <text x="4" y="230" font-size="30" fill="#d64545">20</text>
+      <circle cx="70" cy="220" r="18" fill="#f2a900"/><text x="40" y="270" font-size="22">Beam 2</text>
+      <line class="beam" x1="90" y1="220" x2="960" y2="220"/>
+      <rect x="220" y="185" width="320" height="70" fill="#9fc3e8" stroke="#333"/><text x="335" y="227">X: 2 cm</text>
+      <rect x="540" y="185" width="160" height="70" fill="#f3c6b6" stroke="#333"/><text x="585" y="227">Y: 1 cm</text>
+      <rect x="960" y="190" width="60" height="60" fill="#3a3a3a" stroke="#333"/><text x="1035" y="230" font-size="32" fill="#d64545">9</text>
+    </g>
+  </svg>
+  <div class="cols">
+    <div>Unknowns: <i>x</i> = attenuation per cm of tissue X,<br><i>y</i> = attenuation per cm of tissue Y.
+      <br>Each beam starts at <span style="color:#d64545">20</span>; the detector reads what is left.</div>
+    <div class="box eq center"><i>x</i> + <i>y</i> = 7<br>2<i>x</i> + <i>y</i> = 11</div>
+  </div>
+  <aside class="notes">
+    <p class="eq">20 − <i>x</i> − <i>y</i> = 13 ⇒ <i>x</i> + <i>y</i> = 7 &nbsp;&nbsp;·&nbsp;&nbsp; 20 − 2<i>x</i> − <i>y</i> = 9 ⇒ 2<i>x</i> + <i>y</i> = 11</p>
+    Total attenuation = 20 − reading. More attenuation → darker detector.
+  </aside>
+</section>
+
+<!-- ============ A3 augmented ============ -->
+<section class="slide">
+  <h2>Solve it with the augmented matrix (you know this!)</h2>
+  <p><span class="lbl">Example 1.</span> Solve <i>x</i> + <i>y</i> = 7, 2<i>x</i> + <i>y</i> = 11 using the augmented matrix [<b>A</b> | <b>y</b>].</p>
+  <div id="aug-steps" class="steps eq"></div>
+  <div class="row" style="display:flex; gap:10px; margin-top:16px">
+    <button class="ghost" id="aug-prev">◀ Back</button><button id="aug-next">Next step ▶</button>
+  </div>
+  <p id="aug-final" class="reveal"><i>x</i> = 4, <i>y</i> = 3 → tissue X absorbs more per cm (denser, bone-like); tissue Y is softer.<br>
+    A real CT slice: 512 × 512 = <b>262,144 unknowns</b>. Same idea, solved by a computer.
+    Today: what is the matrix <i>itself</i>?</p>
+  <aside class="notes">
+    Row operations keep the solution. Check: 4 + 3 = 7 ✔, 2·4 + 3 = 11 ✔.
+  </aside>
+</section>
+
+<!-- ============ B1 what is LA ============ -->
+<section class="slide">
+  <h2>What is linear algebra?</h2>
+  <div class="cols">
+    <div style="flex:0 0 470px">
+      <ul>
+        <li>The math of <b>vectors</b> (lists of numbers / arrows) and <b>matrices</b> (things that act on vectors).</li>
+        <li><b>“Linear”</b> means:
+          <ul>
+            <li>straight lines stay straight</li>
+            <li>the origin stays put</li>
+            <li>double the input → double the output</li>
+          </ul></li>
+      </ul>
+    </div>
+    <table class="t small">
+      <tr><th>Where you will meet it</th><th>Matrix job</th></tr>
+      <tr><td>Medical imaging (CT, MRI, PET)</td><td>rebuild a picture from measurements: solve <b>Ax</b> = <b>y</b></td></tr>
+      <tr><td>Image processing (align two scans)</td><td>rotate / scale / shear</td></tr>
+      <tr><td>Statistics, epidemiology (regression)</td><td><b>Ax</b> ≈ <b>y</b> (best fit)</td></tr>
+      <tr><td>Robotics: surgical robots, prosthetic &amp; rehab arms</td><td>multiply joint rotation matrices → where the tool tip is</td></tr>
+      <tr><td>Every AI model</td><td><b>y</b> = <b>Wx</b>, millions of times</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    Robot arm: each joint = a rotation matrix. Multiply them (<b>T</b> = <b>T</b>₁<b>T</b>₂<b>T</b>₃) to find the tool tip:
+    used by surgical robots and rehab exoskeletons.
+  </aside>
+</section>
+
+<!-- ============ B2 basics ============ -->
+<section class="slide">
+  <h2>Matrix basics (quick recap)</h2>
+  <div class="cols">
+    <div>
+      <p>A matrix = numbers in <b>rows × columns</b>.</p>
+      <p class="eq"><b>B</b> = <span data-m="4 -1; 0 7; 2 5"></span> &nbsp; is 3 × 2</p>
+      <p>Entry <i>b<sub>ij</sub></i> = row <i>i</i>, column <i>j</i>.</p>
+      <p>A vector is a matrix with one column.</p>
+    </div>
+    <div class="box">
+      <span class="lbl">Checkpoint</span>
+      <ol>
+        <li>Dimensions of <b>B</b>? &nbsp;<span class="reveal ans b2">3 × 2</span></li>
+        <li><i>b</i><sub>21</sub> = ? &nbsp;<span class="reveal ans b2">0</span></li>
+        <li><i>b</i><sub>12</sub> = ? &nbsp;<span class="reveal ans b2">−1</span></li>
+      </ol>
+      <button class="ghost" data-reveal-class="b2">Show answers</button>
+    </div>
+  </div>
+  <aside class="notes">
+    <span class="eq"><b>B</b> = <span data-m="b<sub>11</sub> b<sub>12</sub>; b<sub>21</sub> b<sub>22</sub>; b<sub>31</sub> b<sub>32</sub>"></span></span>
+    &nbsp; <i>b<sub>ij</sub></i> = row <i>i</i>, column <i>j</i> (row first).
+  </aside>
+</section>
+
+<!-- ============ B3 Ax=y ============ -->
+<section class="slide">
+  <h2>The same system, three ways</h2>
+  <div class="eq center" style="margin: 30px 0">
+    <i>x</i> + <i>y</i> = 7, &nbsp; 2<i>x</i> + <i>y</i> = 11
+    &nbsp;&nbsp; ⇔ &nbsp;&nbsp;
+    <span class="lab"><b class="note-only">A</b><span data-m="1 1; 2 1"></span></span><span class="lab"><b class="note-only">x</b><span data-m="x; y"></span></span>
+    = <span class="lab"><b class="note-only">y</b><span data-m="7; 11"></span></span>
+    &nbsp;&nbsp; ⇔ &nbsp;&nbsp; <span class="key"><b>A x</b> = <b>y</b></span>
+  </div>
+  <table class="t">
+    <tr><th>Symbol</th><th>In the CT warm-up</th><th>In general</th></tr>
+    <tr><td><b>A</b></td><td>path lengths through each tissue (how the scanner is built)</td><td>the transformation (known rule)</td></tr>
+    <tr><td><b>x</b></td><td>attenuation of each tissue (the body, unknown)</td><td>input</td></tr>
+    <tr><td><b>y</b></td><td>total attenuation of each beam (measured)</td><td>output</td></tr>
+  </table>
+  <p>The augmented matrix from last lecture is just [<b>A</b> | <b>y</b>] glued together.</p>
+  <aside class="notes">
+    Bold <b>A</b> = matrix · bold <b>x</b>, <b>y</b> = vectors · italic <i>x</i>, <i>y</i> = numbers. Here <b>x</b> = ⟨<i>x</i>, <i>y</i>⟩, <b>y</b> = ⟨7, 11⟩.
+  </aside>
+</section>
+
+<!-- ============ B4 mat x mat ============ -->
+<section class="slide">
+  <h2>Matrix × matrix = dot products (row · column)</h2>
+  <div class="cols">
+    <div style="flex:0 0 470px">
+      <div class="eq" style="display:flex; align-items:center; gap:8px">
+        <b>A</b> = <span class="mat" style="grid-template-columns:repeat(2,auto)">
+          <input class="num mm-a" value="1"><input class="num mm-a" value="1">
+          <input class="num mm-a" value="2"><input class="num mm-a" value="1">
+          <input class="num mm-a" value="0"><input class="num mm-a" value="3"></span>
+        <b>B</b> = <span class="mat" style="grid-template-columns:repeat(2,auto)">
+          <input class="num mm-b" value="4"><input class="num mm-b" value="1">
+          <input class="num mm-b" value="3"><input class="num mm-b" value="0"></span>
+      </div>
+      <div class="row" style="display:flex; gap:10px; margin:16px 0">
+        <button class="ghost" id="mm-prev">◀ Back</button><button id="mm-next">Next entry ▶</button><button class="ghost" id="mm-clear">Clear</button>
+      </div>
+      <div class="box small">Rule: (<i>m</i> × <b><i>n</i></b>)(<b><i>n</i></b> × <i>p</i>) → (<i>m</i> × <i>p</i>). Inner sizes must match.
+        <br>Entry <i>c<sub>ij</sub></i> = (row <i>i</i> of <b>A</b>) · (column <i>j</i> of <b>B</b>): the dot product from the vector lecture.</div>
+    </div>
+    <div>
+      <div id="mm-show" class="eq" style="margin-top:10px"></div>
+      <p id="mm-text" class="eq" style="min-height:90px"></p>
+    </div>
+  </div>
+  <aside class="notes">
+    A vector is a 1-column matrix, so <b>Ax</b> uses the same rule. <b>BA</b> is undefined here: (2×<b>2</b>)(<b>3</b>×2).
+  </aside>
+</section>
+
+<!-- ============ B5 column picture ============ -->
+<section class="slide">
+  <h2>Column picture: <b>A x</b> is a recipe of the columns</h2>
+  <div class="cols">
+    <div style="flex:0 0 560px"><canvas id="food" class="plain" width="1120" height="860" style="width:560px;height:430px"></canvas></div>
+    <div class="small">
+      <p>Rice 1 ทัพพี ≈ <b>80 kcal, 2 g protein</b><br>Egg 1 ฟอง ≈ <b>75 kcal, 7 g protein</b> <span class="muted">(approx.)</span></p>
+      <p class="eq" style="font-size:25px"><span data-m="80 75; 2 7"></span><span data-m="r; e"></span>
+        = <i>r</i><span data-m="80; 2"></span> + <i>e</i><span data-m="75; 7"></span></p>
+      <p>Rice <i>r</i> = <b id="r-val">1</b> <input id="r" type="range" min="0" max="5" step="0.5" value="1"></p>
+      <p>Egg &nbsp;<i>e</i> = <b id="e-val">1</b> <input id="e" type="range" min="0" max="5" step="0.5" value="1"></p>
+      <p id="food-out" class="readout"></p>
+      <p><span class="lbl">Challenge:</span> a patient needs <b>390 kcal &amp; 20 g protein</b> ★. How many rice and eggs?</p>
+    </div>
+  </div>
+  <aside class="notes">
+    ★ answer: <i>r</i> = 3, <i>e</i> = 2 (80·3 + 75·2 = 390, 2·3 + 7·2 = 20).
+  </aside>
+</section>
+
+<!-- ============ B6 checkpoint ============ -->
+<section class="slide">
+  <h2>Checkpoint: compute it both ways</h2>
+  <p class="eq center" id="ck-show" style="margin:22px 0"></p>
+  <div class="cols">
+    <div class="box"><span class="lbl">Row way (dot products)</span>
+      <p class="eq ans" id="ck-row" style="min-height:90px"></p></div>
+    <div class="box"><span class="lbl">Column way (recipe)</span>
+      <p class="eq ans" id="ck-col" style="min-height:90px"></p></div>
+  </div>
+  <p class="center"><button id="ck-r">Row way ▶</button> <button id="ck-c">Column way ▶</button> <button class="ghost" id="ck-reset">Reset</button></p>
+  <aside class="notes">
+    Row way: each entry = one dot product. Column way: a mix of the columns, amounts from <b>x</b>. ⟨<i>a</i>, <i>b</i>⟩ = a column vector written sideways.
+  </aside>
+</section>
+
+<!-- ============ C1 grid ============ -->
+<section class="slide" id="s-pg" data-short="Matrix playground" data-go="s-det">
+  <h2>A matrix moves the whole plane</h2>
+  <div class="pg" data-pg='{"presets":[]}'></div>
+  <p class="small" style="margin-top:10px"><span class="key">Columns of <b>A</b> = where <span class="ihat">î</span> and <span class="jhat">ĵ</span> land.</span>
+    Any vector <b>v</b> = <i>x</i> î + <i>y</i> ĵ lands at <i>x</i>·(column 1) + <i>y</i>·(column 2): the column picture!</p>
+  <aside class="notes">
+    Yellow square = where the unit square goes; area = |det <b>A</b>|. <b style="color:#8a3ccf">Purple</b> = flipped (det &lt; 0).
+  </aside>
+</section>
+
+<!-- ============ C2 gallery ============ -->
+<section class="slide" data-note-in=".pg-side">
+  <h2>Gallery of moves (and where they appear in medicine)</h2>
+  <div class="pg" data-pg='{"presets":[
+    ["Zoom ×2",[[2,0],[0,2]]],["Stretch x",[[2,0],[0,1]]],["Rotate 30°",[[0.866,-0.5],[0.5,0.866]]],
+    ["Mirror L↔R",[[-1,0],[0,1]]],["Shear",[[1,1],[0,1]]],["Squash",[[1,2],[0.5,1]]]]}'></div>
+  <p class="small" style="margin-top:8px">Zoom: magnify an X-ray · Stretch: correct pixel spacing ·
+    Rotate: align today's MRI with last month's · Mirror: why films need an <b>L/R marker</b> ·
+    Shear: CT gantry tilt · Squash: information lost (→ determinant)</p>
+  <aside class="notes">
+    <div style="display:flex; gap:28px; align-items:center">
+    <span class="eq">R(θ) = <span data-m="cos θ, −sin θ; sin θ, cos θ"></span> &nbsp; R(30°) = <span data-m="0.866 -0.5; 0.5 0.866"></span></span>
+    <span>Rotate by θ: î lands at ⟨cos θ, sin θ⟩ (column 1), ĵ at ⟨−sin θ, cos θ⟩ (column 2). You need this for ① on the next page.</span></div>
+  </aside>
+</section>
+
+<!-- ============ C3 predict ============ -->
+<section class="slide">
+  <h2>Predict, then reveal (pair work)</h2>
+  <div class="cols">
+    <div style="flex:0 0 330px">
+      <p>Sketch where the unit square and <span class="ihat">î</span>, <span class="jhat">ĵ</span> go:</p>
+      <p class="eq">① <span data-m="0 -1; 1 0"></span></p>
+      <p class="eq">② <span data-m="1 0; 0 -1"></span></p>
+      <p class="eq">③ <span data-m="1 0; 1 1"></span></p>
+    </div>
+    <div class="pg" data-pg='{"presets":[["Reveal ①",[[0,-1],[1,0]]],["Reveal ②",[[1,0],[0,-1]]],["Reveal ③",[[1,0],[1,1]]]],"inputs":false}'></div>
+  </div>
+  <aside class="notes">
+    ① R(90°): cos 90° = 0, sin 90° = 1 · ② mirror in the <i>x</i>-axis, det = −1 · ③ vertical shear, det = 1
+  </aside>
+</section>
+
+<!-- ============ C4 linear vs not ============ -->
+<section class="slide" id="s-lin" data-short="Linear vs not" data-go="s-nn" data-note-in=".pg-side">
+  <h2>Is every move a matrix? Linear vs not linear</h2>
+  <div class="pg">
+    <canvas id="nl-canvas" width="1120" height="880"></canvas>
+    <div class="pg-side">
+      <div class="row"><button id="nl-lin">Shear (matrix)</button><button id="nl-shift">Shift</button>
+        <button id="nl-bend">Bend</button><button class="ghost" id="nl-reset">Reset</button></div>
+      <div class="readout" id="nl-out">Press a button.</div>
+      <div class="box small">A move is linear (= a matrix) only if:<br>
+        ✔ grid lines stay straight, parallel, evenly spaced<br>✔ the origin stays fixed</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div style="display:flex; gap:28px; align-items:center">
+    <span class="eq" style="white-space:nowrap">Neural-network layer: &nbsp;<b>h</b> = bend(<b>W x</b> + <b>b</b>)</span>
+    <span><b>Wx</b> = matrix (<i>Shear</i>) · +<b>b</b> = bias (<i>Shift</i>, not a matrix) · bend = ReLU (<i>Bend</i>).
+      Without the bend, stacked layers = one matrix. See p. 20.</span></div>
+  </aside>
+</section>
+
+<!-- ============ D1 AB vs BA ============ -->
+<section class="slide">
+  <h2>Matrix × matrix = one move, then another. Order matters!</h2>
+  <p class="small"><b>A</b> = rotate 90° <span data-m="0 -1; 1 0"></span> &nbsp; <b>B</b> = shear <span data-m="1 1; 0 1"></span>
+    &nbsp; Read right-to-left: <b>AB x</b> = <b>A</b>(<b>B x</b>) → <b>B</b> first.</p>
+  <div class="cols">
+    <div class="center"><canvas id="ab-l" class="plain" width="1000" height="540" style="width:500px;height:270px"></canvas>
+      <div><b>AB</b>: shear, then rotate = <span data-m="0 -1; 1 1"></span></div></div>
+    <div class="center"><canvas id="ab-r" class="plain" width="1000" height="540" style="width:500px;height:270px"></canvas>
+      <div><b>BA</b>: rotate, then shear = <span data-m="1 -1; 1 0"></span></div></div>
+  </div>
+  <p class="center" style="margin:8px 0"><button id="ab-play">Play both</button> <button class="ghost" id="ab-reset">Reset</button></p>
+  <aside class="notes">
+    <b>B</b> acts first, then <b>A</b>. Socks then shoes ≠ shoes then socks.
+  </aside>
+</section>
+
+<!-- ============ D2 inverse ============ -->
+<section class="slide">
+  <h2>Identity and inverse: “do nothing” and “undo”</h2>
+  <div class="cols">
+    <div style="flex:0 0 540px"><div class="pg" data-pg='{"presets":[["CT matrix",[[1,1],[2,1]]],["Shear",[[1,1],[0,1]]]],"compact":true}'></div></div>
+    <div class="small">
+      <p><b>I</b> = <span data-m="1 0; 0 1"></span> does nothing. <b>A</b><sup>−1</sup> undoes <b>A</b>: <b>A</b><sup>−1</sup><b>A</b> = <b>I</b>.</p>
+      <p><span class="key"><b>Ax</b> = <b>y</b> ⇒ <b>x</b> = <b>A</b><sup>−1</sup><b>y</b></span></p>
+      <p>For <b>A</b> = <span data-m="a b; c d"></span>: &nbsp;<b>A</b><sup>−1</sup> = <span style="font-size:22px">1/(<i>ad</i> − <i>bc</i>)</span><span data-m="d -b; -c a"></span></p>
+      <div class="readout eq" style="font-size:24px; display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+        <b>A</b> = <span class="mat" style="grid-template-columns:repeat(2,auto)">
+          <input class="num inv" value="1"><input class="num inv" value="1"><input class="num inv" value="2"><input class="num inv" value="1"></span>
+        &nbsp;<b>y</b> = <span class="mat" style="grid-template-columns:auto"><input class="num inv" value="7"><input class="num inv" value="11"></span>
+        <div id="inv-out" style="flex-basis:100%; margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Like numbers: &nbsp;1·<i>x</i> = <i>x</i> ↔ <b>Ix</b> = <b>x</b> &nbsp;·&nbsp; <i>a</i><sup>−1</sup><i>a</i> = 1 ↔ <b>A</b><sup>−1</sup><b>A</b> = <b>I</b>
+    &nbsp;·&nbsp; no inverse if <i>a</i> = 0 ↔ det <b>A</b> = 0.</p>
+    <p><b>A</b><sup>−1</sup> is <b>not</b> 1/<b>A</b>: there is no dividing by a matrix. Write <b>x</b> = <b>A</b><sup>−1</sup><b>y</b> (<b>A</b><sup>−1</sup> on the left).</p>
+  </aside>
+</section>
+
+<!-- ============ D3 determinant ============ -->
+<section class="slide" id="s-det" data-short="Determinant" data-note-in=".pg-side" data-go="s-pg">
+  <h2>Determinant = how much area is scaled</h2>
+  <div class="pg" data-pg='{"presets":[["det 2",[[2,0],[0,1]]],["det 1 (shear)",[[1,1],[0,1]]],["det −1 (mirror)",[[-1,0],[0,1]]],["det 0",[[2,1],[4,2]]]]}'></div>
+  <p class="small" style="margin-top:8px">det = 0 → plane squashed onto a line → cannot undo → <b>no unique solution</b>.
+    That is the “parallel lines” (no solution) and “same line” (infinitely many) cases from the linear-equations lecture.</p>
+  <aside class="notes">
+    <div style="display:flex; gap:20px; align-items:center">
+      <svg width="220" height="167" viewBox="0 0 250 190" font-family="Times New Roman" font-size="15" style="flex:0 0 220px">
+        <rect x="20" y="20" width="200" height="150" fill="none" stroke="#333"/>
+        <polygon points="20,170 170,170 170,120" fill="#f4b6b6"/><polygon points="220,20 70,20 70,70" fill="#f4b6b6"/>
+        <polygon points="170,120 220,120 220,20" fill="#9fd8cf"/><polygon points="20,170 20,70 70,70" fill="#9fd8cf"/>
+        <rect x="170" y="120" width="50" height="50" fill="#d9a6e6"/><rect x="20" y="20" width="50" height="50" fill="#d9a6e6"/>
+        <polygon points="20,170 170,120 220,20 70,70" fill="rgba(255,196,0,.55)" stroke="#333"/>
+        <line x1="20" y1="170" x2="170" y2="120" stroke="#1f9d55" stroke-width="3"/>
+        <line x1="20" y1="170" x2="70" y2="70" stroke="#d64545" stroke-width="3"/>
+        <text x="110" y="162">ac/2</text><text x="130" y="38">ac/2</text><text x="24" y="125">bd/2</text><text x="186" y="80">bd/2</text>
+        <text x="186" y="150">bc</text><text x="36" y="50">bc</text><text x="95" y="186">a</text><text x="190" y="186">b</text>
+        <text x="4" y="125">d</text><text x="4" y="50">c</text><text x="168" y="113" fill="#1f9d55">⟨a,c⟩</text><text x="74" y="66" fill="#d64545">⟨b,d⟩</text>
+      </svg>
+      <div>
+        <p class="eq">(<i>a</i>+<i>b</i>)(<i>c</i>+<i>d</i>) − <i>ac</i> − <i>bd</i> − 2<i>bc</i> = <i>ad</i> − <i>bc</i></p>
+        <p>Big rectangle minus the coloured pieces = yellow parallelogram. In 3D, det = volume scale.</p>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<!-- ============ E1 solve vs learn ============ -->
+<section class="slide">
+  <h2><b>Ax</b> = <b>y</b>: two ways to use it</h2>
+  <table class="t small">
+    <tr><th></th><th>You know</th><th>You find</th><th>Example</th></tr>
+    <tr><td><b>Solve</b></td><td><b>A</b> and <b>y</b></td><td><b>x</b></td><td>CT: scanner geometry + detector readings → image</td></tr>
+    <tr><td><b>Learn</b></td><td>many pairs (<b>x</b>, <b>y</b>)</td><td><b>A</b></td><td>AI: patient features + outcomes → weights</td></tr>
+  </table>
+  <h3 style="margin-top:18px">Inside a real CT scanner</h3>
+  <table class="t small">
+    <tr><td style="width:190px"><b>x</b> unknowns</td><td>The slice is cut into pixels. Each pixel has one unknown attenuation (bone absorbs a lot, air almost nothing).
+      Early scanners: 80 × 80 = 6,400 unknowns; today: millions.</td></tr>
+    <tr><td><b>y</b> measurements</td><td>Source and detector rotate around the patient. Each ray gives one number <i>y<sub>i</sub></i> = the total drop in intensity along its line.</td></tr>
+    <tr><td><b>A</b> geometry</td><td>Row <i>i</i> records which pixels ray <i>i</i> crosses, and how much of each. One ray touches only a few pixels,
+      so <b>A</b> is mostly zeros (a <i>sparse</i> matrix).</td></tr>
+  </table>
+  <aside class="notes">
+    Warm-up = smallest CT: 2 pixels, 2 rays. Real scanners never compute <b>A</b><sup>−1</sup>; they refine a guess step by step. (Hounsfield &amp; Cormack, Nobel 1979)
+  </aside>
+</section>
+
+<!-- ============ E2 tiny model ============ -->
+<section class="slide">
+  <h2>Learning = tuning the weights until predictions match <b>y</b></h2>
+  <div class="cols">
+    <div>
+      <table class="t small" id="ml-table"></table>
+      <p class="small muted">Toy numbers. Features: age/10, systolic BP/100. Outcome <i>y</i>: a made-up risk score.</p>
+      <p class="small">Score = <i>w</i><sub>1</sub>·(age/10) + <i>w</i><sub>2</sub>·(SBP/100) → all patients at once: <b>X w</b> = <b>ŷ</b></p>
+    </div>
+    <div style="flex:0 0 420px" class="small">
+      <p><i>w</i><sub>1</sub> = <b id="w1-val"></b><br><input id="w1" type="range" min="0" max="1.5" step="0.05" value="0.2"></p>
+      <p><i>w</i><sub>2</sub> = <b id="w2-val"></b><br><input id="w2" type="range" min="0" max="3" step="0.05" value="2"></p>
+      <div class="readout">Error (sum of squares) = <b id="ml-loss"></b></div>
+      <p class="row" style="display:flex; gap:8px"><button id="ml-opt">Optimal weights</button><button class="ghost" id="ml-reset">Reset</button></p>
+      <p>Your job: move the sliders to make the error <b>0</b>. A computer does exactly this, with millions of weights.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <div style="display:flex; gap:24px; align-items:center">
+    <span class="eq" style="font-size:19px"><span data-m="3 1.2; 5 1.6; 7 1.3"></span><span data-m="w<sub>1</sub>; w<sub>2</sub>"></span> ≈ <span data-m="2.7; 4.1; 4.8"></span></span>
+    <span><b>X</b>: rows = patients, columns = features. 3 equations, 2 unknowns → make the error smallest (least squares).</span></div>
+  </aside>
+</section>
+
+<!-- ============ E3 neural net ============ -->
+<section class="slide" id="s-nn" data-short="Neural network" data-go="s-lin">
+  <h2>Bending space so one straight line is enough</h2>
+  <div class="pg">
+    <canvas id="nn-canvas" width="1120" height="880"></canvas>
+    <div class="pg-side" style="gap:9px">
+      <p class="small" style="margin:0"><b>Goal:</b> one straight line that splits normal from abnormal.
+        x-axis: potassium K⁺ (standardised) · y-axis: another measurement.
+        <b style="color:#d64545">Red</b> = abnormal (too low <i>or</i> too high), <b style="color:#2563a8">blue</b> = normal.</p>
+      <div class="small"><b>Trick 1: square it</b></div>
+      <div class="row"><button id="nn-sq">1 · Plot (K⁺)²</button><button id="nn-sql">2 · Line</button></div>
+      <div class="small"><b>Trick 2: neural network</b></div>
+      <div class="row"><button id="nn-1">1 · Multiply by W</button><button id="nn-2">2 · Bend (ReLU)</button><button id="nn-3">3 · Line</button></div>
+      <div class="row"><button class="ghost" id="nn-reset">Reset</button></div>
+      <div class="readout" id="nn-out">Can one straight line separate red from blue? No.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    Trick 1: <i>we</i> choose the bend (square). Trick 2: the network <i>learns</i> it (<b>W</b>₁, then ReLU). Layer: <b>h</b> = ReLU(<b>Wx</b> + <b>b</b>), p. 14.
+  </aside>
+</section>
+
+<!-- ============ F1 rods ============ -->
+<section class="slide">
+  <h2>Hinton's rods: vote first!</h2>
+  <iframe class="demo" src="rods_demo.html" title="Rods demo"></iframe>
+  <aside class="notes">
+    Vertical within 1° = two tiny caps (0.015 %); horizontal = a whole belt (1.75 %) → about <b>115 : 1</b>.
+  </aside>
+</section>
+
+<!-- ============ G1 summary ============ -->
+<section class="slide">
+  <h2>Summary</h2>
+  <div class="box eq center" style="margin:10px 0 24px">
+    <b>x</b> &nbsp;—— <b>A</b> ——▶&nbsp; <b>y</b> &nbsp;&nbsp;&nbsp;
+    <span class="small">Solve: know <b>A</b>, <b>y</b> → find <b>x</b> (CT) &nbsp;·&nbsp; Learn: know <b>x</b>, <b>y</b> → find <b>A</b> (AI)</span>
+  </div>
+  <ul>
+    <li>Matrix multiplication: row · column (dot products) = recipe of columns.</li>
+    <li>Columns of <b>A</b> = where <span class="ihat">î</span> and <span class="jhat">ĵ</span> land.</li>
+    <li><b>AB</b> = do <b>B</b>, then <b>A</b>. Order matters: <b>AB</b> ≠ <b>BA</b>.</li>
+    <li><b>A</b><sup>−1</sup> undoes <b>A</b>; <b>x</b> = <b>A</b><sup>−1</sup><b>y</b>.</li>
+    <li>det = area scale; det = 0 → squashed → no unique solution.</li>
+  </ul>
+</section>
+
+<!-- ============ G2 exit ticket ============ -->
+<section class="slide">
+  <h2>Exit ticket (in-class assignment)</h2>
+  <ol class="small">
+    <li>Write as <b>Ax</b> = <b>y</b>: &nbsp;3<i>x</i> − <i>y</i> = 2, &nbsp;<i>x</i> + 4<i>y</i> = 5.
+      <span class="reveal ans g2">→ <span data-m="3 -1; 1 4"></span><span data-m="x; y"></span> = <span data-m="2; 5"></span></span></li>
+    <li>Compute <span data-m="1 2; 0 1"></span><span data-m="3; 1"></span>.
+      <span class="reveal ans g2">→ ⟨5, 1⟩</span></li>
+    <li><b>A</b> = <span data-m="0 -1; 1 0"></span>. Where do î and ĵ go? Name the move.
+      <span class="reveal ans g2">→ î → ⟨0, 1⟩, ĵ → ⟨−1, 0⟩: rotate 90° counter-clockwise</span></li>
+    <li>det of <span data-m="3 1; 6 2"></span>? What does it mean for solving <b>Ax</b> = <b>y</b>?
+      <span class="reveal ans g2">→ 0: plane squashed to a line, no unique solution</span></li>
+    <li>In one sentence: how is a CT scanner like <b>Ax</b> = <b>y</b>?
+      <span class="reveal ans g2">→ <b>A</b> = beam paths, <b>y</b> = detector readings, solve for <b>x</b> = tissue values</span></li>
+  </ol>
+  <button class="ghost" data-reveal-class="g2">Show answers</button>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="slide">
+  <h2>References &amp; acknowledgements</h2>
+  <div class="cols small" style="gap:36px">
+    <div style="flex:0 0 400px">
+      <h3>Thanks to</h3>
+      <ul>
+        <!-- <li><b>Keerati Kaewrak, Ph.D.</b>: Linear Equation &amp; System of Linear Equations (this course, 2/2026). The warm-up builds on it.</li> -->
+        <li><b>Ukkrit Jansri, PT, Ph.D. candidate</b>: Vectors (this course, 2026) and the 2023 Matrix lecture.</li>
+      </ul>
+      <h3>Inspiration</h3>
+      <ul>
+        <li>Geoffrey Hinton, talk at the World Artificial Intelligence Conference (WAIC), Shanghai, 2025: rods &amp; disks.</li>
+        <li>Nobel Prize in Physiology or Medicine 1979: A. M. Cormack &amp; G. N. Hounsfield, computed tomography.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Watch &amp; read</h3>
+      <ul>
+        <li>3Blue1Brown, <i>Essence of Linear Algebra</i>:
+          Ch. 4 Matrix multiplication as composition, <a href="https://youtu.be/XkY2DOUCWMU" target="_blank">youtu.be/XkY2DOUCWMU</a>;
+          Ch. 6 The determinant, <a href="https://youtu.be/Ip3X9LOh2dk" target="_blank">youtu.be/Ip3X9LOh2dk</a></li>
+        <li>“Why Nobody Teaches Matrices Like This”, <a href="https://youtu.be/XBKexamar8c" target="_blank">youtu.be/XBKexamar8c</a></li>
+        <li>S. Boyd &amp; L. Vandenberghe, <i>Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares</i>, Cambridge Univ. Press, 2018 (free online).</li>
+        <li>E. Armandi, “8 Linear Algebra Concepts Every AI Engineer Should Know”, Medium, 2026.</li>
+        <li>H. Zahid, “The Matrix Behind Motion: Linear Algebra in Robotic Kinematics”,
+          <a href="https://medium.com/@hammadzahid1010/the-matrix-behind-motion-linear-algebra-in-robotic-kinematics-27d61b2d7e23" target="_blank">Medium</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+  <div id="nav"><button id="prev">◀</button><button id="next">▶</button><button id="notes-btn">Notes</button><span id="go-links" style="display:contents"></span></div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const K = 2;
+
+/* ---------- deck navigation ---------- */
+const stage = $("#stage"), slides = $$(".slide");
+const LOGO = '<div class="logo"><div class="dots"><span></span><span></span><span></span><span></span></div>MDKMITL</div>';
+const FOOT = "17616022 APPLIED PHYSICS AND MATHEMATICS FOR HEALTH SCIENCES 2/2026";
+slides.forEach((sl, k) => sl.insertAdjacentHTML("beforeend",
+  `${LOGO}<div class="footer">${FOOT}<span class="pageno">${k + 1}</span></div>`));
+let cur = 0;
+const hasNotes = () => !!slides[cur].querySelector(".notes");
+function toggleNotes() {
+  if (!hasNotes()) return;
+  document.body.classList.toggle("show-notes");
+  renderNav();
+}
+function renderNav() {
+  const nb = $("#notes-btn");
+  nb.disabled = !hasNotes();
+  nb.title = hasNotes() ? "Show / hide the note (N)" : "No note on this page";
+  nb.classList.toggle("on", hasNotes() && document.body.classList.contains("show-notes"));
+  $("#go-links").innerHTML = (slides[cur].dataset.go || "").split(" ").filter(Boolean).map((id) => {
+    const k = slides.indexOf(document.getElementById(id));
+    return `<button class="go" data-k="${k}">→ p. ${k + 1}: ${slides[k].dataset.short}</button>`;
+  }).join("");
+}
+$("#go-links").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.k); });
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("active", k === cur));
+  renderNav();
+  history.replaceState(null, "", "#" + (cur + 1));
+}
+addEventListener("resize", fit);
+addEventListener("hashchange", () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  if (e.key === "n" || e.key === "N") toggleNotes();
+  if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+$("#prev").onclick = () => show(cur - 1);
+$("#next").onclick = () => show(cur + 1);
+$("#notes-btn").onclick = toggleNotes;
+
+/* ---------- matrix rendering ---------- */
+const fmt = (v) => {
+  const r = Math.round(v * 1000) / 1000;
+  return (Object.is(r, -0) ? 0 : r).toString().replace("-", "−");
+};
+function matGrid(rows, isHl = () => false, augAt = -1) {
+  let html = `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">`;
+  rows.forEach((row, i) => row.forEach((c, j) => {
+    const t = String(c).replace(/^-/, "−"), cls = `${j === augAt ? "aug" : ""} ${isHl(i, j) ? "hl" : ""}`;
+    html += `<span class="${cls}">${/^[a-zA-Z]$/.test(t) ? `<i>${t}</i>` : t}</span>`;
+  }));
+  return html + "</span>";
+}
+function matHTML(spec, hlRow = -1) {
+  let augAt = -1;
+  const sep = spec.includes(",") ? /\s*,\s*/ : /\s+/;
+  const rows = spec.split(";").map((r) => {
+    const out = [];
+    r.trim().split(sep).forEach((t) => { if (t === "|") augAt = out.length; else out.push(t); });
+    return out;
+  });
+  return matGrid(rows, (i) => i === hlRow, augAt);
+}
+$$("[data-m]").forEach((el) => { el.outerHTML = matHTML(el.dataset.m); });
+
+/* ---------- reveal buttons ---------- */
+$$("[data-reveal]").forEach((b) => b.onclick = () =>
+  b.dataset.reveal.split(" ").forEach((id) => $("#" + id).classList.toggle("on")));
+$$("[data-reveal-class]").forEach((b) => b.onclick = () =>
+  $$("." + b.dataset.revealClass).forEach((el) => el.classList.toggle("on")));
+
+/* ---------- 2D plane engine ---------- */
+const ID = (p) => p;
+const lin = (A) => (p) => [A[0][0] * p[0] + A[0][1] * p[1], A[1][0] * p[0] + A[1][1] * p[1]];
+const mul = (A, B) => [0, 1].map((i) => [0, 1].map((j) => A[i][0] * B[0][j] + A[i][1] * B[1][j]));
+const det = (A) => A[0][0] * A[1][1] - A[0][1] * A[1][0];
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+class Plane {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas; this.ctx = canvas.getContext("2d");
+    this.range = opts.range ?? 4; this.square = opts.square ?? true; this.basis = opts.basis ?? true;
+    this.points = opts.points ?? []; this.overlay = opts.overlay ?? null;
+    this.from = ID; this.to = ID; this.t = 1; this.anim = 0;
+    this.draw();
+  }
+  map(p) { return this.lerp(this.from, this.to, this.t)(p); }
+  lerp(f, g, t) {
+    if (t >= 1) return g;
+    const e = ease(t);
+    return (p) => { const a = f(p), b = g(p); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; };
+  }
+  go(fn, ms = 1300) {
+    this.from = this.lerp(this.from, this.to, this.t); this.to = fn; this.t = 0;
+    cancelAnimationFrame(this.anim);
+    const start = performance.now();
+    return new Promise((done) => {
+      const step = (now) => {
+        this.t = Math.min(1, (now - start) / ms); this.draw();
+        if (this.t < 1) this.anim = requestAnimationFrame(step); else done();
+      };
+      this.anim = requestAnimationFrame(step);
+    });
+  }
+  jump(fn) { cancelAnimationFrame(this.anim); this.from = fn; this.to = fn; this.t = 1; this.draw(); }
+  toPx(p) {
+    const c = this.canvas, s = Math.min(c.width, c.height) / (2 * this.range);
+    return [c.width / 2 + p[0] * s, c.height / 2 - p[1] * s];
+  }
+  path(pts) {
+    const x = this.ctx;
+    x.beginPath();
+    pts.forEach((p, i) => { const q = this.toPx(p); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); });
+  }
+  sampleLine(a, b, f, n) {
+    return Array.from({ length: n + 1 }, (_, i) => f([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]));
+  }
+  arrow(from, to, color, label = "", side = 1) {
+    const x = this.ctx, [x0, y0] = this.toPx(from), [x1, y1] = this.toPx(to);
+    const a = Math.atan2(y1 - y0, x1 - x0), h = 14 * K;
+    x.strokeStyle = x.fillStyle = color; x.lineWidth = 4 * K;
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1 - Math.cos(a) * h * 0.8, y1 - Math.sin(a) * h * 0.8); x.stroke();
+    x.beginPath(); x.moveTo(x1, y1);
+    x.lineTo(x1 - h * Math.cos(a - 0.4), y1 - h * Math.sin(a - 0.4));
+    x.lineTo(x1 - h * Math.cos(a + 0.4), y1 - h * Math.sin(a + 0.4)); x.fill();
+    if (label) {
+      const lx = x1 + Math.cos(a) * 6 * K - side * Math.sin(a) * 20 * K;
+      const ly = y1 + Math.sin(a) * 6 * K + side * Math.cos(a) * 20 * K;
+      x.font = `italic bold ${26 * K}px Times New Roman`; x.textAlign = "center"; x.textBaseline = "middle";
+      x.lineWidth = 6 * K; x.strokeStyle = "#fff"; x.strokeText(label, lx, ly); x.fillText(label, lx, ly);
+      x.textAlign = "start"; x.textBaseline = "alphabetic";
+    }
+  }
+  draw() {
+    const x = this.ctx, c = this.canvas, L = Math.ceil(this.range * 2.5), m = (p) => this.map(p);
+    x.clearRect(0, 0, c.width, c.height);
+    x.strokeStyle = "#e6eaee"; x.lineWidth = K;
+    for (let k = -L; k <= L; k++) {
+      this.path([[k, -L], [k, L]]); x.stroke(); this.path([[-L, k], [L, k]]); x.stroke();
+    }
+    for (let k = -L; k <= L; k++) {
+      x.strokeStyle = k === 0 ? "#26323d" : "#7fa7d6"; x.lineWidth = (k === 0 ? 2.5 : 1.3) * K;
+      this.path(this.sampleLine([k, -L], [k, L], m, 60)); x.stroke();
+      this.path(this.sampleLine([-L, k], [L, k], m, 60)); x.stroke();
+    }
+    if (this.square) {
+      const sq = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+      const pts = sq.slice(0, 4).flatMap((p, i) => this.sampleLine(p, sq[i + 1], m, 12));
+      const o = m([0, 0]), a = m([1, 0]), b = m([0, 1]);
+      const flipped = (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) < -1e-9;
+      this.path(pts); x.closePath(); x.fillStyle = flipped ? "rgba(138, 60, 207, .38)" : "rgba(255, 196, 0, .35)"; x.fill();
+    }
+    for (const pt of this.points) {
+      const [px, py] = this.toPx(m(pt.p));
+      x.fillStyle = pt.color; x.beginPath(); x.arc(px, py, 5 * K, 0, 2 * Math.PI); x.fill();
+    }
+    if (this.basis) {
+      const o = m([0, 0]);
+      this.arrow(o, m([1, 0]), "#1f9d55", "î", 1); this.arrow(o, m([0, 1]), "#d64545", "ĵ", -1);
+    }
+    if (this.overlay) this.overlay(this);
+  }
+}
+
+/* ---------- matrix playground (C1, C2, C3, D2, D3) ---------- */
+function readout(A) {
+  const d = det(A);
+  let s = `<span class="ihat">î</span> lands at ⟨${fmt(A[0][0])}, ${fmt(A[1][0])}⟩ = column 1<br>
+           <span class="jhat">ĵ</span> lands at ⟨${fmt(A[0][1])}, ${fmt(A[1][1])}⟩ = column 2<br>
+           det = ad − bc = <b>${fmt(d)}</b> → area × ${fmt(Math.abs(d))}`;
+  if (Math.abs(d) < 1e-9) s += `<br><span class="warn">det = 0: squashed onto a line — cannot undo</span>`;
+  else if (d < 0) s += `<br><span class="warn">det &lt; 0: space is flipped (mirror): square turns purple</span>`;
+  return s;
+}
+
+function playground(el) {
+  const cfg = JSON.parse(el.dataset.pg);
+  const inputs = cfg.inputs ?? true, compact = cfg.compact ?? false;
+  const size = compact ? [520, 400] : [560, 440];
+  el.innerHTML = `
+    <canvas width="${size[0] * K}" height="${size[1] * K}" style="width:${size[0]}px;height:${size[1]}px"></canvas>
+    <div class="pg-side" ${compact ? 'style="display:none"' : ""}>
+      <div class="row eq" ${inputs ? "" : 'style="display:none"'}>A =
+        <span class="mat" style="grid-template-columns:repeat(2,auto)">
+          <input class="num" value="1"><input class="num" value="1"><input class="num" value="0"><input class="num" value="1"></span></div>
+      <div class="row">${inputs ? '<button data-a="apply">Apply A</button>' : ""}<button class="ghost" data-a="undo">Undo (A⁻¹)</button>
+        <button class="ghost" data-a="reset">Reset</button></div>
+      <div class="row">${(cfg.presets || []).map((p, i) => `<button class="ghost" data-p="${i}">${p[0]}</button>`).join("")}</div>
+      <div class="readout">Press <b>Apply A</b>.</div>
+    </div>`;
+  if (compact) {
+    const bar = document.createElement("div");
+    bar.className = "row"; bar.style.cssText = "display:flex;gap:8px;margin-top:8px;flex-wrap:wrap";
+    bar.innerHTML = `${(cfg.presets || []).map((p, i) => `<button class="ghost" data-p="${i}">${p[0]}</button>`).join("")}
+      <button data-a="apply">Apply A</button><button class="ghost" data-a="undo">Undo (A⁻¹)</button>`;
+    el.style.flexDirection = "column"; el.appendChild(bar);
+  }
+  const plane = new Plane(el.querySelector("canvas"), { range: 3 });
+  const nums = [...el.querySelectorAll(".pg-side input.num")], out = el.querySelector(".readout");
+  let A = [[1, 1], [0, 1]];
+  const readInputs = () => [[+nums[0].value, +nums[1].value], [+nums[2].value, +nums[3].value]];
+  const setInputs = (M) => { [M[0][0], M[0][1], M[1][0], M[1][1]].forEach((v, i) => { nums[i].value = v; }); };
+  el._setA = (M) => { setInputs(M); A = M; };
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.p !== undefined) { A = cfg.presets[+b.dataset.p][1]; setInputs(A); plane.go(lin(A)); out.innerHTML = readout(A); }
+    if (b.dataset.a === "apply") { A = readInputs(); plane.go(lin(A)); out.innerHTML = readout(A); }
+    if (b.dataset.a === "undo") {
+      if (Math.abs(det(A)) < 1e-9) { out.innerHTML = readout(A) + `<br><span class="warn">No inverse exists.</span>`; return; }
+      plane.go(ID); out.innerHTML = `Applied A⁻¹: back to the identity I.<br>` + readout(A);
+    }
+    if (b.dataset.a === "reset") { plane.jump(ID); out.innerHTML = "Reset to I."; }
+  });
+  return el;
+}
+$$("[data-pg]").forEach(playground);
+$$(".slide[data-note-in]").forEach((sl) => sl.querySelector(sl.dataset.noteIn).append(sl.querySelector(".notes")));
+
+/* ---------- A3 augmented step-through ---------- */
+const AUG = [
+  { m: "1 1 | 7; 2 1 | 11", op: "write [A | y]" },
+  { m: "1 1 | 7; 0 -1 | -3", op: "R2 − 2R1 → R2", hl: 1 },
+  { m: "1 1 | 7; 0 1 | 3", op: "−1·R2 → R2", hl: 1 },
+  { m: "1 0 | 4; 0 1 | 3", op: "R1 − R2 → R1", hl: 0 },
+];
+let augStep = 0;
+function renderAug() {
+  $("#aug-steps").innerHTML = AUG.slice(0, augStep + 1).map((s, i) =>
+    `${i ? '<span class="arrow">→</span>' : ""}<div class="step"><div class="op">${s.op}</div>${matHTML(s.m, s.hl ?? -1)}</div>`).join("");
+  $("#aug-final").classList.toggle("on", augStep === AUG.length - 1);
+  $("#aug-prev").disabled = augStep === 0; $("#aug-next").disabled = augStep === AUG.length - 1;
+}
+$("#aug-next").onclick = () => { augStep++; renderAug(); };
+$("#aug-prev").onclick = () => { augStep--; renderAug(); };
+renderAug();
+
+/* ---------- B4 matrix x matrix ---------- */
+let mmK = 0;
+function renderMM() {
+  const a = $$("input.mm-a").map((i) => +i.value), b = $$("input.mm-b").map((i) => +i.value);
+  const A = [[a[0], a[1]], [a[2], a[3]], [a[4], a[5]]], B = [[b[0], b[1]], [b[2], b[3]]];
+  const C = A.map((r) => [0, 1].map((j) => r[0] * B[0][j] + r[1] * B[1][j]));
+  const k = mmK - 1, ci = Math.floor(k / 2), cj = k % 2, on = k >= 0;
+  const cells = C.map((r, i) => r.map((v, j) => (i * 2 + j < mmK ? fmt(v) : "?")));
+  $("#mm-show").innerHTML = `<b>AB</b> = ${matGrid(A.map((r) => r.map(fmt)), (i) => on && i === ci)}${matGrid(B.map((r) => r.map(fmt)), (i, j) => on && j === cj)}
+    = ${matGrid(cells, (i, j) => on && i === ci && j === cj)}`;
+  $("#mm-text").innerHTML = on ? `<i>c</i><sub>${ci + 1}${cj + 1}</sub> = ⟨${fmt(A[ci][0])}, ${fmt(A[ci][1])}⟩ · ⟨${fmt(B[0][cj])}, ${fmt(B[1][cj])}⟩<br>
+    = (${fmt(A[ci][0])})(${fmt(B[0][cj])}) + (${fmt(A[ci][1])})(${fmt(B[1][cj])}) = <b>${fmt(C[ci][cj])}</b>` : "";
+  $("#mm-prev").disabled = mmK === 0; $("#mm-next").disabled = mmK === 6;
+}
+$("#mm-next").onclick = () => { mmK++; renderMM(); };
+$("#mm-prev").onclick = () => { mmK--; renderMM(); };
+$("#mm-clear").onclick = () => { mmK = 0; renderMM(); };
+$$("input.mm-a, input.mm-b").forEach((i) => i.addEventListener("input", renderMM));
+renderMM();
+
+/* ---------- B6 checkpoint: row way vs column way ---------- */
+const CK_A = [[2, 1], [1, 3]], CK_X = [1, 2];
+const CK_ROW = ["⟨2, 1⟩·⟨1, 2⟩ = 2 + 2 = <b>4</b>", "⟨1, 3⟩·⟨1, 2⟩ = 1 + 6 = <b>7</b>"];
+const CK_COL = ["1·⟨2, 1⟩ = ⟨2, 1⟩", "2·⟨1, 3⟩ = ⟨2, 6⟩", "sum = <b>⟨4, 7⟩</b>"];
+let ckMode = "", ckR = 0, ckC = 0;
+function renderCK() {
+  const r = ckMode === "r", c = ckMode === "c";
+  const hlA = (i, j) => (r && i === ckR - 1) || (c && ckC < 3 && j === ckC - 1);
+  const hlX = (i) => (r && ckR > 0) || (c && ckC < 3 && i === ckC - 1);
+  const known = [ckR >= 1 || ckC >= 3, ckR >= 2 || ckC >= 3];
+  const hlY = (i) => (r && i === ckR - 1) || (c && ckC === 3);
+  $("#ck-show").innerHTML = `${matGrid(CK_A, hlA)}${matGrid(CK_X.map((v) => [v]), hlX)} = ${matGrid([[known[0] ? 4 : "?"], [known[1] ? 7 : "?"]], hlY)}`;
+  $("#ck-row").innerHTML = CK_ROW.slice(0, ckR).join("<br>");
+  $("#ck-col").innerHTML = CK_COL.slice(0, ckC).join("<br>");
+  $("#ck-r").disabled = ckR === 2; $("#ck-c").disabled = ckC === 3;
+}
+$("#ck-r").onclick = () => { ckMode = "r"; ckR++; renderCK(); };
+$("#ck-c").onclick = () => { ckMode = "c"; ckC++; renderCK(); };
+$("#ck-reset").onclick = () => { ckMode = ""; ckR = 0; ckC = 0; renderCK(); };
+renderCK();
+
+/* ---------- B5 column picture (food) ---------- */
+function drawFood() {
+  const r = +$("#r").value, e = +$("#e").value, cv = $("#food"), x = cv.getContext("2d");
+  $("#r-val").textContent = r; $("#e-val").textContent = e;
+  const W = cv.width, H = cv.height, pad = 70 * K, sx = (W - pad - 20 * K) / 520, sy = (H - pad - 20 * K) / 34;
+  const P = (k, p) => [pad + k * sx, H - pad - p * sy];
+  x.clearRect(0, 0, W, H);
+  x.font = `${16 * K}px Times New Roman`; x.fillStyle = "#555"; x.strokeStyle = "#e1e6eb"; x.lineWidth = K;
+  for (let k = 0; k <= 500; k += 100) { const [a] = P(k, 0); x.beginPath(); x.moveTo(a, 20 * K); x.lineTo(a, H - pad); x.stroke(); x.fillText(k, a - 12 * K, H - pad + 22 * K); }
+  for (let p = 0; p <= 30; p += 10) { const [, b] = P(0, p); x.beginPath(); x.moveTo(pad, b); x.lineTo(W - 20 * K, b); x.stroke(); x.fillText(p, pad - 30 * K, b + 6 * K); }
+  x.fillText("kcal →", W - 90 * K, H - pad + 45 * K); x.save(); x.translate(22 * K, 140 * K); x.rotate(-Math.PI / 2); x.fillText("protein (g) →", -60 * K, 0); x.restore();
+  const arrow = (a, b, color, dash) => {
+    const [x0, y0] = P(...a), [x1, y1] = P(...b), ang = Math.atan2(y1 - y0, x1 - x0), h = 14 * K;
+    x.strokeStyle = x.fillStyle = color; x.lineWidth = 4 * K; x.setLineDash(dash ? [10 * K, 8 * K] : []);
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.setLineDash([]);
+    if (Math.hypot(x1 - x0, y1 - y0) > h) {
+      x.beginPath(); x.moveTo(x1, y1); x.lineTo(x1 - h * Math.cos(ang - 0.4), y1 - h * Math.sin(ang - 0.4));
+      x.lineTo(x1 - h * Math.cos(ang + 0.4), y1 - h * Math.sin(ang + 0.4)); x.fill();
+    }
+  };
+  const tip1 = [80 * r, 2 * r], tip2 = [80 * r + 75 * e, 2 * r + 7 * e];
+  const [tx, ty] = P(390, 20);
+  x.fillStyle = "#f0a500"; x.font = `${30 * K}px serif`; x.fillText("★", tx - 11 * K, ty + 10 * K);
+  arrow([0, 0], tip2, "#555", true);
+  arrow([0, 0], tip1, "#2563a8"); arrow(tip1, tip2, "#d97706");
+  const hit = tip2[0] === 390 && tip2[1] === 20;
+  $("#food-out").innerHTML = `<span style="color:#2563a8">${r} × rice</span> + <span style="color:#d97706">${e} × egg</span>
+    = <b>${tip2[0]} kcal, ${tip2[1]} g protein</b>${hit ? ' <span class="ans">✔ target hit!</span>' : ""}`;
+}
+$("#r").oninput = drawFood; $("#e").oninput = drawFood; drawFood();
+
+/* ---------- C4 linear vs not ---------- */
+const nl = new Plane($("#nl-canvas"), { range: 4 });
+const NL = {
+  lin: [lin([[1, 1], [0, 1]]), "Shear: lines straight, parallel, evenly spaced; origin fixed → <b>linear (a matrix)</b>"],
+  shift: [(p) => [p[0] + 1.5, p[1] + 1], "Shift: lines stay straight, but the <b>origin moves</b> → not a matrix"],
+  bend: [(p) => { const k = 1 + 0.04 * (p[0] ** 2 + p[1] ** 2); return [p[0] * k, p[1] * k]; }, "Bend: grid lines <b>curve</b> → not linear"],
+};
+for (const key of Object.keys(NL)) $("#nl-" + key).onclick = () => { nl.go(NL[key][0]); $("#nl-out").innerHTML = NL[key][1]; };
+$("#nl-reset").onclick = () => { nl.jump(ID); $("#nl-out").textContent = "Reset."; };
+
+/* ---------- D1 AB vs BA ---------- */
+const RA = [[0, -1], [1, 0]], SB = [[1, 1], [0, 1]];
+const abL = new Plane($("#ab-l"), { range: 3 }), abR = new Plane($("#ab-r"), { range: 3 });
+$("#ab-play").onclick = async () => {
+  abL.jump(ID); abR.jump(ID);
+  await Promise.all([abL.go(lin(SB)), abR.go(lin(RA))]);
+  await Promise.all([abL.go(lin(mul(RA, SB))), abR.go(lin(mul(SB, RA)))]);
+};
+$("#ab-reset").onclick = () => { abL.jump(ID); abR.jump(ID); };
+
+/* ---------- D2 inverse calculator ---------- */
+function renderInv() {
+  const v = $$("input.inv").map((i) => +i.value);
+  const A = [[v[0], v[1]], [v[2], v[3]]], y = [v[4], v[5]], d = det(A);
+  if (Math.abs(d) < 1e-9) { $("#inv-out").innerHTML = `det = 0 → <span class="warn">no inverse, no unique x</span>`; return; }
+  const inv = [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]];
+  const x = lin(inv)(y);
+  $("#inv-out").innerHTML = `det = ${fmt(d)} · A⁻¹ = ${matHTML(`${fmt(inv[0][0])} ${fmt(inv[0][1])}; ${fmt(inv[1][0])} ${fmt(inv[1][1])}`)}
+    · x = A⁻¹y = ${matHTML(`${fmt(x[0])}; ${fmt(x[1])}`)}`;
+}
+$$("input.inv").forEach((i) => i.addEventListener("input", renderInv));
+renderInv();
+
+/* ---------- E2 tiny model ---------- */
+const PATIENTS = [["P1", 30, 120], ["P2", 50, 160], ["P3", 70, 130]];
+const TRUE_W = [0.5, 1.0];
+function renderML() {
+  const w = [+$("#w1").value, +$("#w2").value];
+  $("#w1-val").textContent = w[0].toFixed(2); $("#w2-val").textContent = w[1].toFixed(2);
+  let loss = 0, rows = "<tr><th>Patient</th><th>age/10</th><th>SBP/100</th><th>predicted ŷ</th><th>real y</th></tr>";
+  for (const [name, age, sbp] of PATIENTS) {
+    const f = [age / 10, sbp / 100], y = f[0] * TRUE_W[0] + f[1] * TRUE_W[1], yh = f[0] * w[0] + f[1] * w[1];
+    loss += (yh - y) ** 2;
+    rows += `<tr><td>${name} (${age} y, ${sbp} mmHg)</td><td>${fmt(f[0])}</td><td>${fmt(f[1])}</td><td><b>${yh.toFixed(2)}</b></td><td>${y.toFixed(2)}</td></tr>`;
+  }
+  $("#ml-table").innerHTML = rows;
+  $("#ml-loss").innerHTML = loss < 1e-6 ? '0 <span class="ans">✔ learned!</span>' : loss.toFixed(3);
+}
+$("#w1").oninput = renderML; $("#w2").oninput = renderML; renderML();
+const setW = (w1, w2) => { $("#w1").value = w1; $("#w2").value = w2; renderML(); };
+$("#ml-opt").onclick = () => setW(TRUE_W[0], TRUE_W[1]);
+$("#ml-reset").onclick = () => setW(0.2, 2);
+
+/* ---------- E3 neural net ---------- */
+let seed = 7;
+const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const nnPoints = [];
+for (let i = 0; i < 40; i++) nnPoints.push({ p: [rand() * 1.4 - 0.7, rand() * 3 - 1.5], color: "#2563a8" });
+for (let i = 0; i < 40; i++) {
+  const s = i % 2 ? 1 : -1;
+  nnPoints.push({ p: [s * (1.4 + rand()), rand() * 3 - 1.5], color: "#d64545" });
+}
+const W1 = [[1, 0.15], [-1, 0.15]];
+let nnLine = "";
+const nn = new Plane($("#nn-canvas"), {
+  range: 3, square: false, basis: false, points: nnPoints,
+  overlay: (pl) => {
+    if (!nnLine) return;
+    const x = pl.ctx, [a, b] = nnLine === "sq" ? [pl.toPx([-3, 0.55]), pl.toPx([3, 0.55])] : [pl.toPx([-1, 2.05]), pl.toPx([2.05, -1])];
+    x.strokeStyle = "#111"; x.lineWidth = 4 * K; x.setLineDash([12 * K, 8 * K]);
+    x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.setLineDash([]);
+  },
+});
+const relu = (p) => { const q = lin(W1)(p); return [Math.max(0, q[0]), Math.max(0, q[1])]; };
+const square = (p) => [p[0], 0.45 * p[0] ** 2 + 0.1 * p[1]];
+const nnSay = (t) => { $("#nn-out").innerHTML = t; };
+async function nnGo(fn, line, msg) {
+  nnLine = ""; nnSay(msg);
+  await nn.go(fn);
+  if (nn.to !== fn || !line) return;
+  nnLine = line; nn.draw();
+}
+$("#nn-sq").onclick = () => nnGo(square, "", "Up = (K⁺)²: too low and too high both become large. The grid curves, so this move is not a matrix.");
+$("#nn-sql").onclick = () => nnGo(square, "sq", "Now ONE <b>horizontal</b> line separates normal from abnormal.");
+$("#nn-1").onclick = () => nnGo(lin(W1), "", "W₁ rotates/stretches the plane. Still no single straight line works.");
+$("#nn-2").onclick = () => nnGo(relu, "", "ReLU: negative values → 0. The plane is folded; both red groups move to the outside.");
+$("#nn-3").onclick = () => nnGo(relu, "nn", "After W₁ and ReLU, ONE straight line separates normal from abnormal.");
+$("#nn-reset").onclick = () => { nnLine = ""; nn.jump(ID); nnSay("Can one straight line separate red from blue? No."); };
+
+/* ---------- print / PDF mode: deck.html?print ---------- */
+if (location.search.includes("print")) {
+  document.body.classList.add("print");
+}
+
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
