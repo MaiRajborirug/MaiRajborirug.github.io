@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hinton's Rods</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #172029; --ink: #e8eef3; --muted: #8b9aa8;
+    --vert: #ff5d5d; --horiz: #4fb3ff; --other: #5a6672; --accent: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 14px 20px 4px; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 20px; }
+  .card { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 1.05rem; }
+  .wide { grid-column: 1 / -1; }
+  canvas { width: 100%; height: 360px; display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  label { color: var(--muted); }
+  input[type=range] { width: 200px; vertical-align: middle; }
+  select { background: #0f1419; color: var(--ink); border: 1px solid #2c3a47;
+           border-radius: 6px; padding: 6px 8px; font: inherit; }
+  button { background: var(--accent); color: #111; border: 0; border-radius: 6px;
+           padding: 7px 14px; font-weight: 600; cursor: pointer; font: inherit; }
+  .vert { color: var(--vert); } .horiz { color: var(--horiz); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  td, th { padding: 5px 8px; border-bottom: 1px solid #263340; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .bar { height: 14px; background: var(--horiz); border-radius: 3px; min-width: 1px; }
+  .note { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+  .ratio { font-weight: 700; color: var(--accent); }
+  .poll { text-align: center; padding: 40px 14px; font-size: 1.3rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Throw rods in the air and freeze the moment</h1>
+  <p class="sub">Which is more common: <span class="vert">vertical</span> or
+    <span class="horiz">horizontal</span> (within the tolerance)?</p>
+</header>
+<main>
+  <div class="card wide controls">
+    <button id="toggle">Show results</button>
+    <label>Tolerance <input id="tol" type="range" min="1" max="30" value="1">
+      <b id="tolv">1°</b></label>
+    <label>Display
+      <select id="mode">
+        <option value="all">All rods, highlighted</option>
+        <option value="only">Only highlighted rods</option>
+        <option value="plain">All rods, no highlight</option>
+      </select></label>
+    <button id="throw">Throw again</button>
+    <label><input id="spin" type="checkbox" checked> rotate view</label>
+  </div>
+
+  <div id="poll" class="card wide poll">
+    10,000 rods frozen mid-air. Within 1°, how many look <span class="vert">vertical</span>
+    and how many look <span class="horiz">horizontal</span>?<br>
+    <span class="note">Vote first: more vertical · about equal · more horizontal</span>
+  </div>
+
+  <div class="card result" hidden>
+    <h2>1 · Rods frozen mid-air (1,500 drawn)</h2>
+    <canvas id="rods"></canvas>
+  </div>
+  <div class="card result" hidden>
+    <h2>2 · Possibility space: each rod's direction as a point on a sphere</h2>
+    <canvas id="sphere"></canvas>
+    <p class="note">Vertical = two tiny polar caps. Horizontal = a belt around the equator.
+      Archimedes: equal-height slices of a sphere have equal area, so the height z of a
+      random direction is uniform on [−1, 1].</p>
+  </div>
+
+  <div class="card wide result" hidden>
+    <h2>3 · Same question in d dimensions (where AI vectors live)</h2>
+    <p class="note" style="margin-top:0">Random direction u vs a fixed direction ẑ.
+      <span class="horiz">≈ perpendicular</span>: |u·ẑ| &lt; sin(tol).
+      <span class="vert">≈ along axis</span>: |u·ẑ| &gt; cos(tol).
+      d = 3 is the rods.</p>
+    <table id="dims"></table>
+  </div>
+</main>
+
+<script>
+const N_DRAW = 1500, ROD_LEN = 0.28;
+const DIMS = [2, 3, 10, 100, 1000, 10000];
+const $ = (id) => document.getElementById(id);
+let rods = [], yaw = 0.4, tolDeg = 1, showing = false;
+
+function randomDirection() {
+  const z = 2 * Math.random() - 1, phi = 2 * Math.PI * Math.random();
+  const r = Math.sqrt(1 - z * z);
+  return [r * Math.cos(phi), r * Math.sin(phi), z];
+}
+
+function throwRods() {
+  rods = Array.from({ length: N_DRAW }, () => ({
+    pos: [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1],
+    dir: randomDirection(),
+  }));
+}
+
+function classify(z) {
+  if ($("mode").value === "plain") return "other";
+  const t = tolDeg * Math.PI / 180;
+  if (Math.abs(z) > Math.cos(t)) return "vert";
+  if (Math.abs(z) < Math.sin(t)) return "horiz";
+  return "other";
+}
+
+function project(p, cv, scale) {
+  const pitch = 0.28, f = 4.5;
+  const x1 = p[0] * Math.cos(yaw) - p[1] * Math.sin(yaw);
+  const y1 = p[0] * Math.sin(yaw) + p[1] * Math.cos(yaw);
+  const depth = y1 * Math.cos(pitch) - p[2] * Math.sin(pitch);
+  const up = y1 * Math.sin(pitch) + p[2] * Math.cos(pitch);
+  const k = f / (f + depth);
+  return { x: cv.width / 2 + scale * x1 * k, y: cv.height / 2 - scale * up * k, depth };
+}
+
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth * dpr, h = cv.clientHeight * dpr;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+
+function colors() {
+  const s = getComputedStyle(document.documentElement);
+  const plain = $("mode").value === "plain";
+  return { vert: s.getPropertyValue("--vert"), horiz: s.getPropertyValue("--horiz"),
+           other: plain ? "#b8c4cf" : s.getPropertyValue("--other"), plain };
+}
+
+function drawRods() {
+  const cv = $("rods"), ctx = setupCanvas(cv), col = colors(), dpr = window.devicePixelRatio || 1;
+  const scale = Math.min(cv.width, cv.height) * 0.36, only = $("mode").value === "only";
+  const items = rods.map((r) => {
+    const h = r.dir.map((d) => d * ROD_LEN / 2);
+    const a = project(r.pos.map((p, i) => p - h[i]), cv, scale);
+    const b = project(r.pos.map((p, i) => p + h[i]), cv, scale);
+    return { a, b, kind: classify(r.dir[2]), depth: (a.depth + b.depth) / 2 };
+  }).sort((p, q) => q.depth - p.depth);
+  for (const it of items) {
+    if (only && it.kind === "other") continue;
+    ctx.strokeStyle = col[it.kind];
+    ctx.globalAlpha = it.kind !== "other" ? 1 : col.plain ? 0.55 : 0.35;
+    ctx.lineWidth = (it.kind === "other" ? 1.2 : 3) * dpr;
+    ctx.beginPath(); ctx.moveTo(it.a.x, it.a.y); ctx.lineTo(it.b.x, it.b.y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function latitudeRing(ctx, cv, scale, z, color, width) {
+  const r = Math.sqrt(Math.max(0, 1 - z * z));
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const a = (i / 120) * 2 * Math.PI, p = project([r * Math.cos(a), r * Math.sin(a), z], cv, scale);
+    i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+  }
+  ctx.stroke();
+}
+
+function drawSphere() {
+  const cv = $("sphere"), ctx = setupCanvas(cv), col = colors(), dpr = window.devicePixelRatio || 1;
+  const scale = Math.min(cv.width, cv.height) * 0.36, t = tolDeg * Math.PI / 180;
+  ctx.globalAlpha = 0.25;
+  for (const z of [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75]) latitudeRing(ctx, cv, scale, z, "#8b9aa8", dpr);
+  ctx.globalAlpha = 1;
+  if (!col.plain) {
+    for (const s of [1, -1]) {
+      latitudeRing(ctx, cv, scale, s * Math.sin(t), col.horiz, 2 * dpr);
+      latitudeRing(ctx, cv, scale, s * Math.cos(t), col.vert, 2 * dpr);
+    }
+  }
+  const only = $("mode").value === "only";
+  for (const r of rods) {
+    const kind = classify(r.dir[2]);
+    if (only && kind === "other") continue;
+    for (const s of [1, -1]) {
+      const p = project(r.dir.map((d) => s * d), cv, scale);
+      ctx.fillStyle = col[kind];
+      ctx.globalAlpha = kind === "other" ? (p.depth > 0 ? 0.15 : 0.45) : 1;
+      const rad = (kind === "other" ? 1.6 : 3.2) * dpr;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function logCosPowerIntegral(d, a, b) {
+  const n = 20000, step = (b - a) / n, logs = [];
+  for (let i = 0; i <= n; i++) {
+    const c = Math.cos(a + i * step);
+    const w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2;
+    const lc = d === 2 ? 0 : c > 0 ? (d - 2) * Math.log(c) : -Infinity;
+    logs.push(Math.log(w) + lc);
+  }
+  const m = Math.max(...logs);
+  return m + Math.log(logs.reduce((s, l) => s + Math.exp(l - m), 0)) + Math.log(step / 3);
+}
+
+function fmtLog10(l10, suffix) {
+  if (l10 > -2.5 && l10 < 5) {
+    const v = Math.pow(10, l10);
+    return (v >= 100 ? v.toFixed(0) : v.toPrecision(3)) + suffix;
+  }
+  const e = Math.floor(l10), m = Math.pow(10, l10 - e);
+  return `${m.toFixed(1)} × 10<sup>${e}</sup>${suffix}`;
+}
+
+function drawDims() {
+  const t = tolDeg * Math.PI / 180, L10 = Math.LN10;
+  let html = `<tr><th>dimensions d</th><th class="horiz">≈ perpendicular</th>
+    <th style="width:30%"></th><th class="vert">≈ along axis</th>
+    <th>perpendicular : along axis</th></tr>`;
+  for (const d of DIMS) {
+    const total = logCosPowerIntegral(d, 0, Math.PI / 2);
+    const perp = logCosPowerIntegral(d, 0, t) - total;
+    const axis = logCosPowerIntegral(d, Math.PI / 2 - t, Math.PI / 2) - total;
+    html += `<tr><td>${d.toLocaleString()}${d === 3 ? " (rods)" : ""}</td>
+      <td class="horiz">${fmtLog10(perp / L10 + 2, " %")}</td>
+      <td><div class="bar" style="width:${(Math.exp(perp) * 100).toFixed(1)}%"></div></td>
+      <td class="vert">${fmtLog10(axis / L10 + 2, " %")}</td>
+      <td class="ratio">${fmtLog10((perp - axis) / L10, " : 1")}</td></tr>`;
+  }
+  $("dims").innerHTML = html;
+}
+
+function onTolChange() {
+  tolDeg = +$("tol").value; $("tolv").textContent = tolDeg + "°";
+  drawDims();
+}
+
+function toggleResults() {
+  showing = !showing;
+  document.querySelectorAll(".result").forEach((el) => { el.hidden = !showing; });
+  $("poll").hidden = showing;
+  $("toggle").textContent = showing ? "Hide results" : "Show results";
+}
+
+function frame() {
+  if ($("spin").checked) yaw += 0.004;
+  if (showing) { drawRods(); drawSphere(); }
+  requestAnimationFrame(frame);
+}
+
+$("tol").addEventListener("input", onTolChange);
+$("throw").addEventListener("click", throwRods);
+$("toggle").addEventListener("click", toggleResults);
+throwRods(); onTolChange(); frame();
+</script>
+</body>
+</html>

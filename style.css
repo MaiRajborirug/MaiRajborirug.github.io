@@ -40,7 +40,7 @@ h1 { font-size: 1.75rem; margin: 12px 0 4px; }
 .role { font-size: 1.1rem; }
 .edu, .interests, .email { color: var(--muted); font-size: 0.95rem; }
 
-.links { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 16px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .links a:hover { color: var(--fg); text-decoration: none; }
 .links svg { width: 16px; height: 16px; fill: currentColor; }
