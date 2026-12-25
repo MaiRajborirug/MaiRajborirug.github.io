@@ -44,6 +44,13 @@ h1 { font-size: 1.75rem; margin: 12px 0 4px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .links a:hover { color: var(--fg); text-decoration: none; }
 .links svg { width: 16px; height: 16px; fill: currentColor; }
+.links svg.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 h2 { font-size: 1.35rem; margin: 48px 0 20px; }
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 565 235">
+<defs><marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path fill="#2563a8" d="M0 0L6 3L0 6Z"/></marker>
+<g id="blade"><path d="M0 0V-64" stroke="#69523f" stroke-width="5"/><path d="M-10 -52L-6 -85L9 -77L8 -50Z" fill="#bc8449" stroke="#62422b" stroke-width="2"/></g></defs>
+<rect width="565" height="235" rx="10" fill="#f6f9fc"/>
+<path d="M53 160Q32 121 66 100V44H173L204 51L173 58H85V100Q122 122 100 160Z" fill="#efc18a" stroke="#855831" stroke-width="3"/>
+<path d="M49 129H105L98 156H55Z" fill="#5fbcde"/>
+<path d="M53 177h49" stroke="#d15c2d" stroke-width="7"/>
+<g transform="translate(291 123)"><circle r="59" fill="none" stroke="#69523f" stroke-width="5"/>
+<use href="#blade"/><use href="#blade" transform="rotate(45)"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(135)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(225)"/><use href="#blade" transform="rotate(270)"/><use href="#blade" transform="rotate(315)"/>
+<circle r="11" fill="#384b5a"/><circle r="4" fill="white"/></g>
+<g fill="none" stroke="#2563a8" stroke-width="4" marker-end="url(#arrow)"><path d="M207 51H275"/><path d="M343 41Q389 60 387 116"/></g>
+<path d="M301 123L405 151" stroke="#354859" stroke-width="2"/>
+<g font-family="Arial" font-size="19" fill="#223c52"><text x="120" y="29">Steam jet</text><text x="18" y="210">Heat water</text><text x="394" y="56">Jet pushes</text><text x="394" y="80">the rim</text><text x="406" y="157">Spit axis</text><text x="405" y="181" font-size="16">(end view)</text></g></svg>
