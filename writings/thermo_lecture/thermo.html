@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermodynamics | MD KMITL</title>
+<style>
+:root{--blue:#2563a8;--ink:#111;--muted:#5b6672;--red:#c23b32;--green:#0b6b3a;--orange:#c46623}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#d9dde2;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;transform-origin:center;overflow:hidden;font:26px/1.35 "Times New Roman",Times,serif;color:var(--ink);box-shadow:0 4px 30px #0003}
+.slide{position:absolute;inset:0;padding:28px 60px 50px;display:none}
+.slide.active{display:block}
+h1{font-weight:normal;color:var(--blue);font-size:56px;text-align:center;margin:150px 0 14px}
+.subtitle{text-align:center;color:var(--muted);font-size:30px;margin-bottom:56px}
+.author{text-align:center;line-height:1.6}
+.top{display:flex;align-items:center;gap:14px;font:18px Arial;color:var(--muted);height:32px}
+.tag{font:bold 17px Arial;color:#fff;border-radius:16px;padding:5px 15px}
+.tag.Theory{background:#5a4a9c}.tag.Engineer{background:#b8560f}.tag.Nature{background:#1c7c43}.tag.Med{background:#b52f45}
+h2{font-weight:normal;color:var(--blue);font-size:39px;line-height:1.15;margin:6px 0 10px}
+.logo{position:absolute;right:26px;top:16px;text-align:center;font:bold 10px Arial}
+.dots{display:grid;grid-template-columns:16px 16px;gap:3px;margin:0 auto 3px;width:35px}
+.dots span{width:16px;height:16px;border-radius:50%;background:#f07b2b}.dots span:nth-child(2){background:#222}
+.footer{position:absolute;bottom:13px;left:0;right:0;padding-left:330px;text-align:center;font:11px Arial;color:#555}
+.pageno{position:absolute;right:30px;bottom:-3px;font-size:16px}
+#nav{position:absolute;left:20px;bottom:6px;z-index:6;display:flex;gap:6px}
+#nav button,#jump{font:14px Arial;padding:3px 10px;background:#eef2f6;color:#333;border:1px solid #c5ccd3;border-radius:6px;margin:0}
+#nav button.on{background:#f5c842;border-color:#c99a00}
+#nav button:disabled{opacity:.4;cursor:default}
+#jump{width:320px;padding:2px}
+.notes{display:none;position:absolute;left:60px;right:60px;bottom:42px;z-index:5;background:#fff6cf;border:2px solid #d9a400;border-radius:12px;padding:5px 16px;font:19px/1.35 Arial;color:#1d1d1d}
+body.show-notes .slide.active .notes{display:block}
+button{font:18px Arial;padding:8px 14px;border-radius:7px;background:#ebf4ff;border:1px solid #91b5de;color:#204977;cursor:pointer;margin:0 3px}
+button:hover{background:#ffe08a}
+button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tabs{display:flex;justify-content:center;height:44px;margin-bottom:6px}
+.two{display:grid;grid-template-columns:700px 430px;gap:30px;height:430px;align-items:center}
+.two svg{width:700px;height:430px;display:block}
+svg{font-family:Arial;overflow:visible}
+.side{font:22px/1.36 Arial}
+.side h3,.q h3{font:normal 30px/1.15 "Times New Roman";color:var(--blue);margin:0 0 10px}
+.side p{margin:9px 0}
+.m{background:#e7f1fb;border-left:4px solid var(--blue);padding:9px 14px;margin:11px 0;color:#183b5b}
+.word{color:var(--orange);font-weight:bold}
+label{display:block;font:19px Arial;margin:10px 0}
+input[type=range]{width:98%;display:block;margin-top:6px;accent-color:var(--blue)}
+.clock{margin-left:auto;margin-right:70px;display:flex;align-items:center;gap:8px}
+.clock time{font:bold 22px monospace;color:#173756}.clock time.expired{color:#ae3821}
+.clock button{font-size:15px;padding:4px 10px}
+.ask{background:#dbe8f5;border:1.5px solid #333;border-radius:14px;padding:11px 16px;font:23px/1.32 "Times New Roman";margin-bottom:11px}
+.hints{display:flex;margin:0 0 6px -3px}
+.hint{font:20px/1.32 Arial;color:#6a4a00;background:#fff8e2;border-left:4px solid #e0ac20;padding:6px 11px;margin:6px 0}
+.ans{font:21px/1.32 Arial;color:#0b5531;background:#e6f5ec;border-left:4px solid #1f9d55;padding:7px 11px;margin:6px 0}
+[hidden]{display:none!important}
+table.t{border-collapse:collapse;width:100%;font:21px Arial}
+table.t td,table.t th{border:1px solid #b9c3cd;padding:6px 12px;text-align:left}
+table.t th{background:#eef3f8;color:var(--blue)}
+.cards{display:grid;gap:22px}
+.card{border:1.5px solid #b9cbe0;border-radius:16px;padding:16px 20px;background:#f8fbfe;font:22px/1.35 Arial}
+.card h3{font:normal 28px "Times New Roman";color:var(--blue);margin:0 0 8px}
+.quiz button{display:block;width:100%;text-align:left;font-size:21px;padding:13px 16px;margin:0;background:#f8fbfe}
+.quiz b{color:var(--green)}
+.quiz i{color:#9aa7b4;font-style:normal}
+.credit{font:15px Arial;color:#5b6672;text-align:center;margin-top:4px}
+.sprite{position:absolute;left:0;top:14px;width:300px;height:400px;background:url(images/petrol.jpg) 0 0/3000px 8000px}
+.steam{position:absolute;left:345px;top:5px;width:291px;height:420px;background:url(images/steam.png) 0 0/100% 3200%}
+.fig{position:relative;height:430px}
+.fig>img{max-width:100%;max-height:430px;display:block;margin:auto}
+a{color:var(--blue)}
+@page{size:1280px 720px;margin:0}
+body.print,body.print #stage{overflow:visible;height:auto;position:static;transform:none!important;box-shadow:none;background:#fff}
+body.print .slide{display:block;position:relative;height:720px;overflow:hidden;break-after:page}
+body.print #nav,body.print .clock,body.print .notes{display:none}
+body.print .footer{padding-left:0}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="nav"><button id="prev">◀</button><button id="next">▶</button><button id="notes-btn">Notes</button><select id="jump" aria-label="Go to page"></select></div>
+</div>
+<script>
+/* ---------- drawing helpers ---------- */
+const RED='#c23b32',BLUE='#2563a8',GREEN='#0b6b3a',ORANGE='#c46623',GREY='#5b6672',INK='#22354a'
+const sub=s=>String(s).replace(/_\{([^}]+)\}/g,'<tspan dy="6" font-size="72%">$1</tspan><tspan dy="-6">\u200b</tspan>')
+const t=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.c||INK}" font-size="${o.s||19}" text-anchor="${o.a||'start'}" ${o.b?'font-weight="bold"':''} ${o.i?'font-style="italic"':''}>${sub(String(s).replace(/-(?=\d)/g,'−'))}</text>`
+const l=(x1,y1,x2,y2,c=INK,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}" stroke-linecap="round"/>`
+const head=(x,y,an,c,k=11)=>`<path d="M0 0L${-k*1.5} ${-k*.75}L${-k*1.5} ${k*.75}Z" transform="translate(${x} ${y}) rotate(${an*180/Math.PI})" fill="${c}"/>`
+const ar=(x1,y1,x2,y2,c=INK,w=4)=>{const an=Math.atan2(y2-y1,x2-x1),k=6+w*1.3;return l(x1,y1,x2-k*Math.cos(an),y2-k*Math.sin(an),c,w)+head(x2,y2,an,c,k)}
+const r=(x,y,w,h,f='none',s='none',sw=2,rx=0)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" stroke="${s}" stroke-width="${sw}" rx="${rx}"/>`
+const p=(d,f='none',s=INK,w=3,da='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-dasharray="${da}" stroke-linejoin="round" stroke-linecap="round"/>`
+const c=(x,y,q,f=RED,s='#fff',w=2)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`
+const poly=(pts,s=BLUE,w=4,f='none',da='')=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-dasharray="${da}" stroke-linejoin="round"/>`
+const svg=(g,w=700,h=430)=>`<svg viewBox="0 0 ${w} ${h}">${g}</svg>`
+const range=(a,b,n=60)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
+const mix=f=>{f=Math.max(0,Math.min(1,f));const a=[191,222,246],b=[248,176,158];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f))})`}
+const side=(h,...ps)=>`<h3>${h}</h3>`+ps.map(q=>/^<(p|div|table)/.test(q)?q:`<p>${q}</p>`).join('')
+const m=s=>`<div class="m">${s}</div>`
+const w=s=>`<span class="word">${s}</span>`
+
+/* PV axes: returns scale functions and svg */
+function axes(o){
+ const {x=70,y=370,W=330,H=320,v=[0,4],q=[0,400],vt=[],pt=[],vl='Volume (L)',pl='Pressure (kPa)'}=o
+ const X=a=>x+W*(a-v[0])/(v[1]-v[0]),Y=b=>y-H*(b-q[0])/(q[1]-q[0])
+ let g=ar(x,y,x,y-H-18,INK,2)+ar(x,y,x+W+18,y,INK,2)+t(x-8,y-H-28,pl,{s:18})+t(x+W/2,y+48,vl,{s:18,a:'middle'})
+ for(const a of vt)g+=l(X(a),y,X(a),y+5)+t(X(a),y+23,a,{s:16,a:'middle'})
+ for(const b of pt)g+=l(x-5,Y(b),x,Y(b))+t(x-10,Y(b)+6,b,{s:16,a:'end'})
+ return {X,Y,g}
+}
+/* cylinder with a movable piston. f = gas height fraction, k = colour 0 cold … 1 hot */
+function cyl(x,y,W,H,f,k,o={}){
+ const top=y+H-H*f
+ let g=r(x,top,W,H*f,mix(k))
+ const n=o.n??14
+ for(let i=0;i<n;i++)g+=c(x+12+((i*47)%(W-24)),top+10+((i*83)%Math.max(8,H*f-20)),4.5,'#53779c','none',0)
+ g+=p(`M${x} ${y}V${y+H}H${x+W}V${y}`,'none','#4a5b6b',7)+r(x+4,top-16,W-8,16,'#7b8b99','#4a5b6b',2,3)+r(x+W/2-6,top-62,12,46,'#7b8b99','#4a5b6b',1)
+ return g+(o.extra?o.extra(top):'')
+}
+/* ---------- slide builders ---------- */
+const DECK=[];let topic='',exNo=0
+const add=(tag,title,html,note='',init)=>DECK.push({topic,tag,title,html,note,init})
+const two=(a,b)=>`<div class="two"><div class="fig">${a}</div><div class="side">${b}</div></div>`
+/* step-by-step figure */
+function lab(tag,title,o,note){
+ const S=(o.sliders||[]).map((q,i)=>`<label ${q.hide?'hidden':''}>${q.name} <b></b><input type="range" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${q.val??q.min}" aria-label="${q.name}"></label>`).join('')
+ add(tag,title,`<div class="tabs">${o.tabs.map(x=>`<button>${x}</button>`).join('')}${o.play!==undefined?'<button class="play">▶ Run</button>':''}</div>
+ <div class="two"><div class="fig">${o.fixed||''}<div class="draw"></div></div><div class="side"><div class="story"></div>${S}</div></div>${o.credit?`<div class="credit">${o.credit}</div>`:''}`,note,root=>{
+  const bs=[...root.querySelectorAll('.tabs button:not(.play)')],ins=[...root.querySelectorAll('input')],play=root.querySelector('.play')
+  let tab=0,raf=0
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;if(play)play.textContent='▶ Run'}
+  const draw=()=>{
+   const v=ins.map(q=>+q.value);if(o.tabOf)tab=o.tabOf(v)
+   bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+   const d=o.draw(tab,v);root.querySelector('.draw').innerHTML=svg(d.g);root.querySelector('.story').innerHTML=d.s
+   ins.forEach((q,i)=>q.previousElementSibling.textContent=o.sliders[i].fmt?o.sliders[i].fmt(v[i]):v[i])
+   o.after?.(root,v,tab)
+  }
+  const go=i=>{stop();tab=i;(o.presets?.[i]||[]).forEach((v,k)=>ins[k].value=v);draw()}
+  bs.forEach((b,i)=>b.onclick=()=>go(i))
+  ins.forEach(q=>q.oninput=()=>{stop();draw()})
+  if(play)play.onclick=()=>{
+   if(raf)return stop()
+   if(o.playTab!==undefined&&tab!==o.playTab)go(o.playTab)
+   play.textContent='❚❚ Pause';const q=ins[o.play],a=+q.min,b=+q.max,ms=o.ms||6000
+   if(+q.value>=b)q.value=a
+   const t0=performance.now()-ms*(q.value-a)/(b-a)
+   const tick=now=>{if(!root.classList.contains('active'))return stop()
+    let f=(now-t0)/ms;if(o.once&&f>=1){q.value=b;draw();return stop()}
+    q.value=a+(b-a)*(f%1);draw();raf=requestAnimationFrame(tick)}
+   raf=requestAnimationFrame(tick)}
+  root.stop=stop;root.view=go;root.count=o.tabs.length;root.printView=()=>go(o.print??0)
+  go(0)
+ })
+}
+/* exercise: the drawing grows with every hint. fig(k): k hints shown, k=hints.length+1 → answer */
+function ex(tag,title,min,ask,fig,hints,ans,note){
+ const n=++exNo,N=hints.length
+ ask=ask.replace(/(\d) (J|kPa|kcal|mL|L|m|°C|mmHg|m\/s|mm|cm|µm|s|kg)(?![a-z])/g,'$1\u00a0$2')
+ add(tag,title,`<div class="two"><div class="fig draw"></div><div class="side">
+ <div class="ask">${ask}</div><div class="hints">${hints.map((_,i)=>`<button>Hint ${i+1}</button>`).join('')}<button>Answer</button></div>
+ ${hints.map(h=>`<div class="hint" hidden>${h}</div>`).join('')}<div class="ans" hidden>${ans}</div></div></div>`,note,root=>{
+  const bs=[...root.querySelectorAll('.hints button')],rows=[...root.querySelectorAll('.hint,.ans')]
+  let k=0
+  const draw=()=>{root.querySelector('.draw').innerHTML=fig(k);bs.forEach((b,i)=>b.setAttribute('aria-pressed',i<k&&(i<N||k===N+1)));rows.forEach((d,i)=>d.hidden=i>=k)}
+  bs.forEach((b,i)=>b.onclick=()=>{k=k===i+1?i:i+1;draw()})
+  root.querySelector('.top').insertAdjacentHTML('beforeend',`<span>Exercise ${n} · talk with a friend</span><span class="clock"><time>${min}:00</time><button>Start</button></span>`)
+  const el=root.querySelector('time'),b=root.querySelector('.clock button');let left=min*60,id=0
+  const show=()=>{el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');el.classList.toggle('expired',!left)}
+  const stop=()=>{clearInterval(id);id=0;b.textContent=left<min*60?'Reset':'Start'}
+  b.onclick=()=>{if(id)return stop();if(left<min*60){left=min*60;show();b.textContent='Start';return}
+   const end=Date.now()+left*1000;b.textContent='Stop';id=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));show();if(!left)stop()},250)}
+  root.stop=()=>{if(id)stop()};root.view=j=>{k=j;draw()};root.count=N+2;root.printView=()=>{k=N+1;draw()}
+  draw()
+ })
+}
+/* ================= 1 opening ================= */
+topic='Start'
+add('','',`<h1>Thermodynamics</h1><div class="subtitle">How heat becomes work, in engines, in nature and in your body</div><div class="author">Pharuj Rajborirug<br>Faculty of Medicine, KMITL<br>25 December 2026</div>`)
+topic='Three laws'
+{
+ const block=(x,f,s)=>r(x,18,86,70,mix(f),'#4a5b6b',3,8)+t(x+43,60,s,{s:22,a:'middle',b:1})
+ const card=(h,g,a)=>`<div class="card"><svg viewBox="0 0 320 175" style="width:100%">${g}</svg><h3>${h}</h3>${a}</div>`
+ add('Theory','Three laws in plain words',`<div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+ ${card('0 · Same temperature',block(60,.5,'37 °C')+block(166,.5,'37 °C')+t(160,130,'no more heat flow',{a:'middle',c:GREEN,s:21}),'Touch for long enough and both sides reach the same temperature.<p><b>So a thermometer works.</b></p><div class="m" style="text-align:center;margin:10px 0 0;font-size:26px">T<sub>A</sub> = T<sub>B</sub></div>')}
+ ${card('1 · Energy is counted',r(110,30,100,76,'#fff3cf','#b98d13',3,10)+t(160,76,'stored',{a:'middle',s:21})+ar(20,68,102,68,RED,6)+t(20,50,'heat in',{c:RED})+ar(218,68,300,68,BLUE,6)+t(226,50,'work out',{c:BLUE})+t(160,146,'in = stored + out',{a:'middle',c:GREEN,s:22}),'Energy is never made or lost. It only changes form.<p><b>So we can do the sums.</b></p><div class="m" style="text-align:center;margin:10px 0 0;font-size:26px">ΔU = Q − W</div>')}
+ ${card('2 · Heat has a direction',block(40,1,'hot')+block(194,0,'cold')+ar(132,52,188,52,RED,6)+ar(188,122,132,122,GREY,4)+l(148,108,172,136,RED,5)+l(172,108,148,136,RED,5)+t(160,165,'not by itself',{a:'middle',s:18}),'Heat goes from hot to cold by itself, never back.<p><b>So no engine is 100% efficient.</b></p><div class="m" style="text-align:center;margin:10px 0 0;font-size:26px">ΔS<sub>total</sub> ≥ 0</div>')}
+ </div>`,'T temperature · U stored energy · Q heat in · W work out · S entropy (how spread out energy is).')
+ const place=(tg,h,li)=>`<div class="card"><span class="tag ${tg}">${tg}</span><h3 style="margin-top:14px">${h}</h3>${li}</div>`
+ add('','One idea, four places',`<div class="cards" style="grid-template-columns:1fr 1fr;margin-top:18px;gap:24px;font-size:26px">
+ ${place('Theory','The rules','Three laws, four processes, one diagram: pressure against volume.')}
+ ${place('Engineer','Machines','Steam pump, train, petrol engine, fridge, control valve.')}
+ ${place('Nature','Around us','Clouds on a mountain, a tornado, a diver in the sea.')}
+ ${place('Med','In your body','Fever, food calories, heartbeat, narrow arteries, chest drain.')}
+ </div>`,'Look for the colour tag at the top left of each page.')
+}
+/* ================= 2 steam ================= */
+topic='Steam and pistons'
+add('Engineer','1551 · Steam turns the meat',`<div class="two"><div class="fig" style="display:grid;grid-template-rows:200px 220px;gap:6px;justify-items:center"><img src="images/rot4.jpeg" style="height:200px" alt="Meat roasting on a spit in Bursa"><img src="images/jet.svg" style="height:220px" alt="Steam jet pushing a wheel"></div>
+<div class="side">${side('Fire → steam → motion','Water boils. A jet of steam pushes the wheel. The wheel turns the meat.',m('Heat became <b>work</b>.'),'Taqi al-Din wrote about this 160 years before the first steam pump.')}</div></div><div class="credit">Photo: Eaeeae, CC BY-SA 3.0 · wheel redrawn</div>`,'Work = a force that moves something.')
+{
+ const pump=f=>{
+  const lift=f>=12&&f<24,u=lift?(f-11)/12:Math.min(1,(f>=24?f-24:f+8)/15),y=lift?268-u*115:153+u*115
+  return `<g transform="translate(8 8)">${r(20,340,287,65,'#a9dffa')}${p('M76 87H190V95H254V115H190V370H76Z','#d3efff','none',0)}`+
+  l(76,75,76,370,'#425b70',6)+l(190,75,190,95,'#425b70',6)+l(190,115,190,370,'#425b70',6)+l(190,95,254,95)+l(190,115,254,115)+(lift?p('M169 105H253Q278 105 278 132V163','none','#1996cf',10):'')+
+  t(205,82,'water out',{c:BLUE})+t(90,390,'water in the mine',{c:BLUE})+l(96,48,96,y,'#805e37',9)+t(20,34,'rod to the beam')+
+  l(76,y,121,y,'#425b70',12)+l(148,y,190,y,'#425b70',12)+l(120,y,lift?150:128,lift?y:y-28,RED,6)+
+  l(76,310,121,310,'#425b70',8)+l(148,310,190,310,'#425b70',8)+l(120,310,lift?128:150,lift?282:310,RED,6)+
+  t(200,y+6,lift?'valve shut':'valve open',{c:RED,s:17})+t(200,316,lift?'valve open':'valve shut',{c:RED,s:17})+(lift?ar(48,253,48,145,BLUE):ar(48,145,48,253,BLUE))+t(8,125,lift?'lift':'down',{c:BLUE})+'</g>'}
+ const st=[[4,'Steam goes in','The heavy rod on the left drops. Steam fills the cylinder on the right.'],[8,'Close the steam valve','The cylinder is now full of hot steam.'],[10,'Spray cold water','Steam turns back to water. Almost nothing is left inside, so the pressure falls.'],[16,'Air pushes down','The air outside is now stronger. It pushes the piston down, the beam tips, and water comes up.'],[23,'Water is out','Open the steam valve and start again: this is a <b>cycle</b>.']]
+ lab('Engineer','1712 · Air pressure lifts water from a mine',{tabs:['1 Steam in','2 Close','3 Cool','4 Lift','5 Repeat'],fixed:'<div class="steam"></div>',presets:st.map(q=>[q[0]]),
+  sliders:[{name:'Cycle',min:0,max:31,fmt:()=>''}],play:0,ms:9000,print:3,tabOf:([f])=>f>=24?0:[7,9,12,21].filter(n=>f>=n).length,
+  draw:(i,[f])=>({g:pump(f)+t(345,18,'',{}),s:side(st[i][1],st[i][2],i===3?m('Who does the lifting? The <b>atmosphere</b>.'):'')}),
+  after:(root,[f])=>root.querySelector('.steam').style.backgroundPosition='0 '+(-420*Math.round(f))+'px',credit:'Newcomen engine · right: Emoscopes, CC BY 2.5 · left: pump, redrawn larger'},'Heating pushes the piston up, cooling lets the air push it down.')
+}
+ex('Engineer','1829 · How much work does one push do?',2,'Steam at <b>200 kPa</b> pushes the piston and sweeps <b>3 L</b>.<br>How much work? Could it lift you 1 m?',k=>`<img src="images/train2.jpeg" style="height:225px;margin:0" alt="Stephenson's Rocket">`+`<svg viewBox="0 0 700 200" style="height:200px;width:700px">${r(60,40,440,100,'#fbe3dc','#4a5b6b',5)}${r(k?330:160,43,18,94,'#7b8b99','#4a5b6b')}${l(k?348:178,90,k?640:470,90,'#4a5b6b',9)}${k?r(171,43,159,94,'#ffd9a0')+t(250,72,'3 L',{a:'middle',b:1,s:24}):''}${ar(80,108,k?320:150,108,RED,5)}${t(70,30,'steam, 200 kPa',{c:RED})}${k>1?t(60,180,'W = P × ΔV',{c:BLUE,s:24,b:1}):''}${k>2?t(250,180,'= 200 kPa × 3 L',{c:BLUE,s:24,b:1}):''}</svg>`,
+ ['Work = force × distance. For a gas this becomes <b>pressure × volume swept</b>.','W = P ΔV, and <b>1 kPa × 1 L = 1 J</b>.','To lift you 1 m: m g h = 60 × 9.8 × 1 ≈ 590 J.'],
+ 'W = 200 × 3 = <b>600 J</b>. Yes: one push can lift a 60 kg student 1 m.','ΔV means change in volume: end minus start. Picture: Rocket, 1829, public domain.')
+/* ================= 3 zeroth law ================= */
+topic='0th law'
+{
+ const B=(x,s,f,n)=>r(x,150,130,110,mix(f),'#4a5b6b',4,12)+t(x+65,200,n,{a:'middle',b:1,s:22})+t(x+65,232,s,{a:'middle',s:21})
+ lab('Theory','0th law · why a thermometer works',{tabs:['Touch A','Touch B','So A = B'],print:2,draw:i=>({g:
+  B(70,'37 °C',.5,'A')+B(500,'37 °C',.5,'B')+(i<2?r(i?455:215,95,30,190,'#fff','#4a5b6b',3,15)+r(i?464:224,175,12,95,RED,'none',0,6)+c(i?470:230,268,13,RED,'none')+t(i?470:230,75,'thermometer: 37 °C',{a:'middle',c:RED,s:21}):l(205,205,495,205,GREEN,5,'10 9')+t(350,180,'same temperature',{a:'middle',c:GREEN,s:23,b:1})+t(350,240,'no heat will flow',{a:'middle',s:20})),
+  s:side(['A and the thermometer agree','B and the thermometer agree','A and B must agree'][i],['Wait until the reading stops moving. That steady state is <b>thermal equilibrium</b>.','Same reading, 37 °C.','A and B never touched, but we know no heat would flow between them.'][i],i===2?m('Two things that match a third thing match each other. This lets us give temperature <b>a number</b>.'):'')})},'Equilibrium = nothing changes any more.')
+}
+/* ================= 4 first law ================= */
+topic='1st law'
+{
+ const st=[[50,0,'Only heat','Lock the lid. All the heat stays inside.'],[0,-30,'Only push it','Push the piston in. Your work goes into the gas, so it warms up.'],[50,20,'Heat in, work out','The gas gets 50 J of heat and uses 20 J to push the lid up.']]
+ lab('Theory','1st law · keep the energy account',{tabs:['Only heat','Only work','Both'],print:2,draw:i=>{
+  const [Q,W,,]=st[i],U=Q-W,f=[.5,.36,.68][i]
+  return {g:cyl(95,120,190,250,f,[.8,.6,.75][i],{extra:tp=>(i===0?r(84,tp-26,22,12,'#333')+r(274,tp-26,22,12,'#333'):'')+(i===1?ar(190,tp-118,190,tp-66,BLUE,7)+t(190,tp-128,'you push: 30 J',{c:BLUE,a:'middle',b:1}):'')+(i===2?ar(330,tp+60,330,tp-20,BLUE,7)+t(344,tp+26,'W = 20 J',{c:BLUE,b:1}):'')})+
+   (Q?ar(190,425,190,382,RED,8)+t(212,416,'Q = 50 J',{c:RED,b:1}):'')+
+   r(500,360-U*3.6,90,U*3.6,'#ffe08a','#b98d13',3)+l(480,360,610,360)+t(545,350-U*3.6,'+'+U+' J',{a:'middle',b:1,s:23})+t(545,390,'energy stored, ΔU',{a:'middle'}),
+   s:side(st[i][2],st[i][3],m('<b>ΔU = Q − W</b><br>'+`${U} = ${Q} − ${W<0?'(−30)':W}`),'<b>Q</b> heat put in<br><b>W</b> work the gas does<br><b>ΔU</b> change in stored energy')}}},'Bank account: ΔU = money in (Q) minus money spent (W).')
+}
+add('Theory','Joule · a falling weight warms water',`<div class="two"><div class="fig"><img src="images/heat6.png" alt="Joule's paddle-wheel machine" style="height:425px">
+ <svg viewBox="0 0 700 430" style="position:absolute;inset:0">${t(618,345,'weight falls',{c:RED,b:1})}${ar(600,330,600,390,RED,5)}${t(170,20,'',{})}${ar(120,250,190,300,BLUE,4)}${t(14,240,'paddles stir',{c:BLUE,b:1})}${ar(110,180,164,232,GREEN,4)}${t(2,170,'thermometer',{c:GREEN,b:1})}</svg></div>
+<div class="side">${side('No fire, but the water gets warmer','1. The weight falls and turns the paddles.','2. The paddles stir the water.','3. The water warms by a small, exact amount.',m('Falling weight → motion → <b>heat</b>.<br>So heat is a form of energy, and we can put a <b>number</b> on it.'))}</div></div><div class="credit">Harper’s engraving, public domain</div>`,'Before Joule, people thought heat was an invisible fluid called caloric. That is where the word calorie comes from.')
+{
+ const st=[['What is 1 kcal?','The heat that warms <b>1 kg of water by 1 °C</b>.',m('<b>1 kcal</b>: written “Cal” or “kcal” on food labels')],
+ ['What did Joule add?','The same warming can come from <b>work</b>. He found the exchange rate.',m('<b>1 kcal ≈ 4,184 J</b><br>like 1 US dollar = some baht')],
+ ['How big is 4,184 J?','Drop 1 kg to warm 1 kg of water by 1 °C. How high must you start?',m('m g h = 4,184 J<br>h = 4,184 / (1 × 9.8) ≈ <b>427 m</b>')],
+ ['Your body is a 100 W lamp','You eat about 2,000 kcal a day.',m('2,000 × 4,184 = 8.4 million J<br>÷ 86,400 s ≈ <b>97 W</b>')],
+ ['Fun fact: 6 hours on a bike','Only about <b>24%</b> of the food energy reaches the bike. The rest is heat.',m('Tadej Pogačar kept <b>277 W</b> for 6 h 20 min.<br>His food for that ride ≈ <b>3 days</b> of yours.')]]
+ const pot=(x,y,a,b)=>r(x,y,130,110,'#bfe3f7','#4a5b6b',4,8)+t(x+65,y+48,'1 kg water',{a:'middle'})+t(x+65,y+80,a+' → '+b,{a:'middle',b:1,c:RED})
+ lab('Theory','From joule to kcal',{tabs:['1 kcal','Joule’s number','How big?','You','A cyclist'],print:2,draw:i=>({s:side(...st[i]),g:
+  i===4?'<image href="images/cyclist.png" x="0" y="0" width="700" height="226"/><rect x="378" y="212" width="322" height="15" fill="#fff"/><image href="images/pogacar.webp" x="0" y="240" width="276" height="190"/>'+t(298,266,'277 W × 22,821 s = 6.3 million J',{s:20})+t(298,302,'÷ 4,184 ≈ 1,510 kcal into the bike',{s:20,c:GREEN,b:1})+t(298,338,'÷ 24% ≈ 6,300 kcal of food',{s:20,c:RED,b:1})+t(298,374,'≈ 42 bottles of sweet tea',{s:20,c:ORANGE,b:1})+t(298,418,'Pictures: from the web, for class use',{s:14,c:GREY}):
+  i===0?pot(285,150,'20','21 °C')+p('M320 330q-22-26 4-52q4 22 18 10q8-20 2-34q42 28 22 76z','#f4a259','#c46623',2)+t(350,372,'heat = 1 kcal',{a:'middle',c:RED,b:1,s:24}):
+  i===1?pot(60,110,'20','21 °C')+t(125,265,'by fire: 1 kcal',{a:'middle',c:RED,b:1})+t(350,175,'=',{s:60,a:'middle'})+pot(500,110,'20','21 °C')+t(565,265,'by stirring: 4,184 J',{a:'middle',c:BLUE,b:1})+l(565,40,565,108,'#4a5b6b',5)+p('M535 60a30 12 0 1 1 30 14','none',BLUE,4)+head(566,74,Math.PI,BLUE,8)+t(350,350,'1 kcal = 4,184 J',{a:'middle',s:38,c:GREEN,b:1}):
+  i===2?l(60,400,660,400,'#8a97a3',3)+r(150,113,70,287,'#dfe7ee','#8a97a3',2)+Array.from({length:13},(_,k)=>l(160,130+k*21,210,130+k*21,'#8a97a3',2)).join('')+t(185,424,'Mahanakhon tower, 314 m',{a:'middle',s:18})+r(390,10,40,34,'#c23b32','none',0,5)+t(410,34,'1 kg',{a:'middle',c:'#fff',s:16,b:1})+l(410,50,410,392,RED,3,'8 8')+head(410,398,Math.PI/2,RED,11)+t(430,215,'427 m',{c:RED,b:1,s:30})+pot(520,280,'20','21 °C'):
+  c(210,105,42,'#f6d7c3','#8b6b57',3)+p('M210 147v130M210 180l-65 55M210 180l65 55M210 277l-45 105M210 277l45 105','none','#8b6b57',12)+t(350,210,'≈',{s:60,a:'middle'})+c(500,175,62,'#fff0a8','#c99a00',4)+r(478,232,44,42,'#9aa7b4','#5b6672',2,5)+[0,1,2,3,4].map(k=>{const a=Math.PI+k*Math.PI/4;return l(500+78*Math.cos(a),175+78*Math.sin(a),500+100*Math.cos(a),175+100*Math.sin(a),'#e0ac20',5)}).join('')+t(500,184,'100 W',{a:'middle',b:1,s:24})})},'Joule’s own result was within about 1% of today’s 4,184 J.')
+}
+ex('Med','How many floors for one bottle of sweet tea?',4,'Sweet tea: <b>150 kcal</b>. You weigh 60 kg. One floor is 3 m. Only <b>25%</b> of food energy lifts you.<br>Guess first: 5, 20 or 90 floors?',k=>{
+ let g=p('M75 120v-34h40v34q22 22 22 48v150q0 16-16 16h-52q-16 0-16-16V168q0-26 22-48z','#e0a05c','#8a5a22',4)+r(53,195,84,64,'#fff')+t(95,222,'tea',{a:'middle',b:1})+t(95,246,'150 kcal',{a:'middle',s:17})
+ for(let i=0;i<7;i++)g+=p(`M${330+i*44} ${390-i*42}v-42h44`,'none','#6d7d8c',5)
+ g+=c(360,300,13,'#f6d7c3','#8b6b57')+p('M360 313v32M360 322l16 10M360 345l-10 20M360 345l14 0v-10','none','#8b6b57',5)+ar(660,390,660,140,BLUE,3)+t(650,275,'3 m each',{a:'end',c:BLUE,s:17})
+ if(k>0)g+=ar(150,225,215,225,RED,5)+t(150,205,'627,600 J',{c:RED,b:1})
+ if(k>1)g+=t(150,290,'25% to lift',{c:GREEN,b:1})+t(150,314,'156,900 J',{c:GREEN,b:1})+t(150,345,'75% is heat',{c:GREY,s:17})
+ if(k>2)g+=t(405,48,'one floor: 60 × 9.8 × 3 = 1,764 J',{a:'middle',c:BLUE,b:1})
+ return svg(g)},
+ ['Change to joules: 150 × 4,184 = <b>627,600 J</b>.','Only a quarter lifts you: 627,600 × 0.25 = <b>156,900 J</b>.','One floor costs m g h = 60 × 9.8 × 3 = <b>1,764 J</b>. Now divide.'],
+ '156,900 / 1,764 ≈ <b>89 floors</b>. Drinking is easier than climbing!<br>Is it real? Tests on real stairs give about 22%, so <b>about 80 floors</b>.','Going up only. Walking back down costs extra energy too, about a third to a half of going up.')
+ex('Med','Why do we sweat?',3,'You run for 1 hour and make <b>600 kcal</b> of heat. Drying 1 L of sweat takes away about <b>580 kcal</b>.<br>How much sweat keeps you at 37 °C?',k=>{
+ let g=c(330,70,34,'#f6d7c3','#8b6b57',3)+p('M330 104v130M330 130l-60 45M330 130l62 30M330 234l-52 100M330 234l60 90','none','#8b6b57',13)
+ for(const [x,y] of [[285,120],[375,105],[300,205],[365,215],[290,280],[375,285]])g+=p(`M${x} ${y}q-9 14 0 19q9-5 0-19z`,'#6cb8e6','#2a7fb5',1)
+ if(k>0)g+=ar(180,200,295,200,RED,7)+t(30,190,'heat made',{c:RED,b:1})+t(30,216,'600 kcal',{c:RED,b:1,s:23})+ar(395,170,510,130,BLUE,7)+t(522,120,'must leave',{c:BLUE,b:1})+t(522,146,'600 kcal',{c:BLUE,b:1,s:23})
+ if(k>1)g+=t(450,250,'1 L of dried sweat = 580 kcal',{c:BLUE})
+ if(k>2)g+=t(350,400,'Humid day: sweat drips, does not dry → no cooling',{a:'middle',c:ORANGE,b:1,s:21})
+ if(k>2)g+=t(450,300,'Fun fact',{c:GREEN,b:1})+t(450,324,'Humans sweat while running.',{c:GREEN,s:18})+t(450,346,'Many animals must stop to pant.',{c:GREEN,s:18})
+ return svg(g)},
+ ['Temperature stays the same, so ΔU = 0: <b>heat out = heat made</b>.','Litres = 600 / 580.'],
+ 'About <b>1 L</b>. On a humid day sweat drips instead of drying, so you overheat: <b>heat stroke</b>.','Persistence hunting: chase the animal in the hot sun until it overheats. We win by cooling, not by speed.')
+/* ================= 5 four processes ================= */
+topic='Four processes'
+lab('Theory','How to read a PV diagram',{tabs:['Small and cool','Expand it','Heat it','Full loop'],presets:[[1,300,0],[3,300,0],[3,600,0],[1,300,100]],
+ sliders:[{name:'Volume',min:1,max:4,step:.05,fmt:v=>v.toFixed(1)+' L'},{name:'Temperature',min:300,max:600,step:10,fmt:v=>v+' K'},{name:'Loop',min:0,max:100,step:.5,hide:1,fmt:()=>''}],print:1,play:2,playTab:3,once:1,ms:7000,
+ after:(root,v,tab)=>root.querySelectorAll('.side label').forEach((x,j)=>x.hidden=tab===3||j===2),
+ draw:(i,[V,T,q])=>{
+ if(i===3){
+  const pts=[[1,200],[1,400],[2,400],[2,200],[1,200]],CO=[RED,ORANGE,BLUE,GREEN],z=q/25,k=Math.min(3,Math.floor(z)),f=z-k
+  const v=pts[k][0]+(pts[k+1][0]-pts[k][0])*f,b=pts[k][1]+(pts[k+1][1]-pts[k][1])*f,done=q>=100,a=axes({x:390,y:365,W:270,H:290,v:[0,3],q:[0,500],vt:[1,2,3],pt:[100,200,300,400]})
+  let g=cyl(50,105,200,270,v/4*1.5,(v*b/200-1)/3)+t(150,410,'the gas',{a:'middle'})+(done?r(a.X(1),a.Y(400),a.X(2)-a.X(1),a.Y(200)-a.Y(400),'#ffebae')+t(a.X(1.5),a.Y(290),'200 J',{a:'middle',b:1,c:ORANGE,s:22}):'')+a.g+poly(pts.map(p=>[a.X(p[0]),a.Y(p[1])]),'#c3ced8',3,'none','4 7')
+  for(let j=0;j<=k;j++){const e=j<k?pts[j+1]:[v,b],s0=pts[j],an=Math.atan2(a.Y(pts[j+1][1])-a.Y(s0[1]),a.X(pts[j+1][0])-a.X(s0[0]));g+=l(a.X(s0[0]),a.Y(s0[1]),a.X(e[0]),a.Y(e[1]),CO[j],6);if(j<k||f>.6)g+=head(a.X((s0[0]+pts[j+1][0])/2)+9*Math.cos(an),a.Y((s0[1]+pts[j+1][1])/2)+9*Math.sin(an),an,CO[j],13)}
+  g+=c(a.X(v),a.Y(b),11)
+  return {g,s:side(...(done?['Back to the start','Four steps: heat, expand, cool, push back.',m('Area inside = work we keep<br>(400 − 200) × 1 = <b>200 J</b>')]:[['1 Heat it','Volume locked. Pressure goes up.'],['2 Expand','Hot gas pushes the piston out: <b>+400 J</b>.'],['3 Cool it','Volume locked. Pressure falls.'],['4 Push back','Cool gas is easy to push: <b>−200 J</b>.']][k]))}
+ }
+ const P=200*T/300/V,a=axes({x:390,y:365,W:270,H:290,v:[0,4],q:[0,400],vt:[1,2,3,4],pt:[100,200,300,400]})
+ return {g:cyl(50,105,200,270,V/4*.85,(T-300)/300)+ar(280,375,280,375-270*V/4*.85,BLUE,3)+t(294,300,'V',{c:BLUE,b:1,s:24})+t(150,410,'the gas',{a:'middle'})+a.g+l(a.X(V),a.Y(P),a.X(V),365,BLUE,2,'6 6')+l(390,a.Y(P),a.X(V),a.Y(P),RED,2,'6 6')+c(a.X(V),a.Y(P),11)+t(a.X(V)+16,a.Y(P)-12,'this gas now',{c:RED,b:1,s:18,a:V>2.4?'end':'start'}),
+ s:side('One dot = the gas right now','Across: how big (<b>V</b>). Up: how hard it pushes (<b>P</b>).',m(`V = ${V.toFixed(1)} L<br>P = <b>${P.toFixed(0)} kPa</b>`),'More room → less push.<br>Hotter → more push.')}}},'P V = n R T. When the gas changes, the dot moves and draws a line.')
+{
+ const N=['Isobaric','Isochoric','Isothermal','Adiabatic'],col=[RED,BLUE,GREEN,ORANGE]
+ const path=[f=>[1+2*f,200],f=>[1.5,100+200*f],f=>[1+2*f,300/(1+2*f)],f=>[1+2*f,300/(1+2*f)**1.4]]
+ const tx=[
+ ['same <b>pressure</b>',w('iso')+' = same, '+w('bar')+' = pressure','A free lid with a fixed weight on top.','Rice pot with a loose lid','<b>W = P ΔV</b>. Heat does two jobs: push and warm.'],
+ ['same <b>volume</b>',w('iso')+' = same, '+w('chor')+' = space','The lid is locked.','Closed spray can left in the sun','<b>W = 0</b>. All the heat stays inside, so P rises.'],
+ ['same <b>temperature</b>',w('iso')+' = same, '+w('therm')+' = heat','Slow, sitting in a big water bath.','Air trapped in your warm body','<b>ΔU = 0</b>. All the heat goes out as work.'],
+ ['<b>No heat</b> in or out',w('a-dia-batic')+' = not passing through','Very fast, or wrapped in foam.','Spray can feels cold, bike pump feels hot','<b>Q = 0</b>. The gas pays for the work itself, so it cools.']]
+ lab('Theory','Four ways to change a gas',{tabs:N,presets:[[100],[100],[100],[100]],sliders:[{name:'Start → end',min:0,max:100,fmt:()=>''}],play:0,ms:3500,once:1,draw:(i,[q])=>{
+  const f=q/100,[V,P]=path[i](f),T=P*V/200,a=axes({x:395,y:365,W:260,H:290,v:[0,3.5],q:[0,350],vt:[1,2,3],pt:[100,200,300]})
+  const trail=range(0,f||.001,50).map(s=>{const [v,b]=path[i](s);return [a.X(v),a.Y(b)]}),full=range(0,1,50).map(s=>{const [v,b]=path[i](s);return [a.X(v),a.Y(b)]})
+  const [ex0,ey0]=trail[trail.length-1],pr=trail[trail.length-6]||trail[0],an=Math.atan2(ey0-pr[1],ex0-pr[0])
+  let g=''
+  if(i===2)g+=r(22,190,246,205,'#d6effc','#8cc6e4',3,10)+t(273,300,'water bath',{c:BLUE,s:16})
+  if(i===3)g+=r(26,110,238,285,'#f3e3c4','#c9a869',3,14)+t(270,300,'foam',{c:ORANGE,s:16})
+  g+=cyl(60,110,170,265,V/3.4,i===1?(P-100)/200:(T-1)/2+.25,{extra:tp=>(i===0?r(110,tp-86,70,40,'#5b6672','#333',2,4)+t(145,tp-60,'weight',{a:'middle',c:'#fff',s:16}):'')+(i===1?r(50,tp-28,24,12,'#222')+r(216,tp-28,24,12,'#222')+t(145,tp-74,'locked',{a:'middle',b:1}):'')})
+  if(i<3)g+=ar(145,424,145,386,RED,7)+t(164,420,'heat in',{c:RED,b:1})
+  else g+=t(145,418,'no heat',{a:'middle',b:1,c:ORANGE})
+  g+=a.g+(i===1?'':`<polygon points="${[...trail,[ex0,365],[a.X(1),365]].map(z=>z.join(',')).join(' ')}" fill="${col[i]}" opacity=".16"/>`+(f>.5?t(a.X(1.9),a.Y(42),'work',{a:'middle',c:col[i],b:1}):''))
+  if(i===3)g+=poly(range(1,3).map(v=>[a.X(v),a.Y(300/v)]),GREEN,2,'none','6 6')+t(a.X(2.1),a.Y(178),'isothermal',{c:GREEN,s:16})
+  g+=poly(full,'#c3ced8',3,'none','4 7')+poly(trail,col[i],6)+(f>.1?head(ex0,ey0,an,col[i],13):c(ex0,ey0,9,col[i]))
+  return {g,s:side(N[i],tx[i][0].replace(/^s/,'S')+'. '+tx[i][2],`<p>${tx[i][1]}</p>`,m(tx[i][4]),'Seen in: '+tx[i][3]+'.')}
+ }},'Ask first: what is not allowed to change? That gives you the name.')
+ const mini=i=>{const F=[[[12,22],[78,22]],[[45,58],[45,8]],range(1,3,20).map(v=>[12+(v-1)*33,64-54/v]),range(1,3,20).map(v=>[12+(v-1)*33,64-54/v**1.6])][i],[x1,y1]=F[F.length-2],[x2,y2]=F[F.length-1];return `<svg viewBox="0 0 92 70" style="width:104px;display:block;margin:auto">${l(5,66,88,66)}${l(5,66,5,3)}${poly(F,col[i],4)}${head(x2+(i===1?0:4),y2-(i===1?4:0),Math.atan2(y2-y1,x2-x1),col[i],7)}</svg>`}
+ const row=(i,...x)=>`<tr><td style="color:${col[i]};font-weight:bold">${N[i]}</td><td>${x[0]}</td><td>${mini(i)}</td>${x.slice(1).map(z=>`<td>${z}</td>`).join('')}</tr>`
+ add('Theory','Four processes on one page',`<table class="t" style="margin-top:10px"><tr><th>Name</th><th>What stays the same</th><th>Line on PV</th><th>Heat Q</th><th>Work W</th><th>Temperature</th></tr>
+ ${row(0,'Pressure','in','P ΔV','rises')}${row(1,'Volume','in','<b>0</b>','rises')}${row(2,'Temperature','in, Q = W','area under curve','<b>same</b>')}${row(3,'No heat passes','<b>0</b>','area under curve','falls')}</table>
+ <p class="side">All four are shown as the gas is heated or expands. Go the other way and every sign flips.</p>`,'Take a photo of this page. You will use it for the rest of the class.')
+ ex('Theory','Name the four lines',2,'The gas starts at the black dot and expands or heats up.<br>Which line is <b>isobaric, isochoric, isothermal, adiabatic</b>?',k=>{
+ const a=axes({x:80,y:360,W:520,H:290,v:[0,4],q:[0,400],vt:[1,2,3,4],pt:[100,200,300,400]}),L=(f,co)=>poly(f.map(([v,b])=>[a.X(v),a.Y(b)]),co,6)
+ const C=k>2?col:[INK,INK,INK,INK],E=(v,b,an,j)=>head(a.X(v),a.Y(b),an,C[j],12)
+ let g=a.g+L([[1,200],[3.4,200]],C[0])+E(3.45,200,0,0)+L([[1,200],[1,375]],C[1])+E(1,385,-Math.PI/2,1)+L(range(1,3.4).map(v=>[v,200/v]),C[2])+E(3.45,58,.13,2)+L(range(1,3.4).map(v=>[v,200/v**1.4]),C[3])+E(3.45,35.5,.1,3)+c(a.X(1),a.Y(200),10,'#111')
+ const nm=k>2?N:['A','B','C','D'],o={s:22,b:1}
+ g+=t(a.X(3.55),a.Y(195),nm[0],{...o,c:C[0]})+t(a.X(1)+16,a.Y(370),nm[1],{...o,c:C[1]})+t(a.X(3.55),a.Y(66),nm[2],{...o,c:C[2],s:k>2?19:22})+t(a.X(3.55),a.Y(18),nm[3],{...o,c:C[3],s:k>2?19:22})
+ if(k>1&&k<3)g+=l(a.X(2),a.Y(0),a.X(2),a.Y(100),GREY,2,'5 6')+t(a.X(2)+8,a.Y(112),'C is higher: still being heated',{s:18,c:GREY})
+ return svg(g)},['Flat = same P. Straight up = same V. So A and B are easy.','C and D both fall. One gets help from heat, so it stays warmer and pushes harder.'],
+ 'A isobaric · B isochoric · C isothermal · D adiabatic. <b>Adiabatic falls faster</b> because the gas also cools.','')
+}
+ex('Nature','Why is there a cloud on the mountain?',3,'Wind pushes <b>30 °C</b> air up a mountain, fast. Its <b>dew point</b> is <b>20 °C</b>.<br>1. Which of the four processes is it?<br>2. How many km up does the cloud start?',k=>{
+ let g=p('M20 395L330 95L420 180L480 140L690 395Z','#a9c79a','#5f8a56',3)+l(10,395,695,395,'#5f8a56',4)
+ const Z=h=>395-h*130
+ g+=t(395,318,'Dew point',{a:'middle',b:1,s:21,c:'#174d1f'})+t(395,346,'the temperature where water vapour',{a:'middle',s:18})+t(395,369,'turns into drops, like on a cold glass',{a:'middle',s:18})
+ const puff=(x,y,q,T)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${mix((T-8)/24)}" stroke="#4a5b6b" stroke-width="2" stroke-dasharray="5 4"/>`+t(x,y+6,T+' °C',{a:'middle',s:17,b:1})
+ g+=puff(52,352,32,30)
+ g+=ar(75,305,235,150,BLUE,4)
+ if(k>0)g+=t(10,40,'lower pressure up here:',{c:BLUE,b:1})+t(10,64,'the air gets bigger',{c:BLUE,b:1})
+ if(k>1)g+=t(10,100,'too fast for heat',{c:ORANGE,b:1})+t(10,124,'to pass: adiabatic',{c:ORANGE,b:1})
+ if(k>2)g+=puff(130,Z(1),40,20)+l(170,Z(1),660,Z(1),GREY,2,'7 6')+t(664,Z(1)-8,'1 km',{a:'end',b:1})
+ g+=[[330,92],[285,105],[375,105],[320,70],[355,75]].map(([x,y])=>`<ellipse cx="${x+20}" cy="${y+(k>3?0:0)}" rx="52" ry="26" fill="#fff" stroke="#cfd8e0"/>`).join('')
+ return svg(g)},['Higher up, the air pressure is lower. What does the rising air do?','It expands and does work. It is fast, so no heat comes in. <b>Q = 0</b>.','Rule: dry rising air cools about <b>10 °C per km</b>.'],
+ '<b>Adiabatic</b> expansion. 30 → 20 °C needs about <b>1 km</b>. It is now at its dew point, so drops form: a cloud.','Fast = adiabatic: no time for heat to pass. The dew point also falls a little with height, so a real cloud starts nearer 1.25 km.')
+ex('Nature','What is the edge of a tornado?',3,'The funnel is made of water drops. Points 1, 2 and 3 are on its edge, at different heights.<br>One thing is <b>the same</b> at all three. Which: height, speed or pressure?',k=>{
+ const h=270,rg=34,Z=z=>370-z*h,R=z=>rg/Math.sqrt(1-z)
+ const zs=range(0,.978,60),L=zs.map(z=>[340-R(z),Z(z)]),Q=zs.map(z=>[340+R(z),Z(z)]).reverse()
+ let g=p('M20 100Q10 45 70 50Q100 10 160 32Q210 5 260 30Q320 8 380 28Q440 5 500 32Q560 12 610 45Q680 40 675 100Z','#d5dde5','#a3b1be',2)
+ g+=`<polygon points="${[...L,...Q].map(q=>q.join(',')).join(' ')}" fill="#e6ecf1"/>`+r(20,370,660,26,'#cfe3c4')+l(20,370,680,370,'#5f8a56',3)
+ g+=poly(L,k>1?RED:'#7b8b99',k>1?6:3)+poly(Q,k>1?RED:'#7b8b99',k>1?6:3)
+ ;[[.05,1],[.55,2],[.88,3]].forEach(([z,n])=>g+=c(340+R(z),Z(z),15,INK)+t(340+R(z),Z(z)+6,n,{a:'middle',c:'#fff',b:1,s:17}))
+ for(const y of [.2,.42,.65])g+=p(`M${340-R(y)-16} ${Z(y)}q${R(y)+16} 26 ${2*R(y)+32} 0`,'none','#8fa3b5',3)
+ if(k>0)g+=t(690,158,'1 km up: 89 kPa',{a:'end',c:BLUE,b:1,s:18})+ar(640,345,640,170,BLUE,3)+t(690,362,'ground: 100 kPa',{a:'end',c:BLUE,b:1,s:18})+t(20,215,'middle of the spin:',{c:RED,s:18})+t(20,238,'pressure is lower',{c:RED,s:18})+ar(170,232,318,232,RED,3)
+ if(k>1)g+=t(425,250,'89 kPa all along',{c:RED,b:1})+t(425,276,'the edge = isobar',{c:RED,b:1})
+  return svg(g)},['Two things lower the pressure: going <b>up</b>, and going <b>into the spin</b>.','Point 3 is high up but far from the middle. Point 1 is low down but deep in the spin. The two effects <b>balance</b>.'],
+ 'The <b>pressure</b>. The edge is an <b>isobar</b>, an equal-pressure line. In calm air it is flat. The spin pulls it down into a funnel.','Isobar = a line on a map. Isobaric = a process. The air flowing in still cools almost adiabatically.')
+ex('Med','Scuba diver: why must you never hold your breath?',3,'At <b>10 m</b> deep a diver fills the lungs from the tank: <b>6 L</b>, a full chest. Then the diver holds the breath and swims up.<br>How big does the air want to be at the surface?',k=>{
+ const man=(x,y,q,s,bad)=>c(x,y,24,'#f6d7c3','#8b6b57',3)+r(x-17,y-10,34,14,'#8fd0f0','#22354a',2,6)+p(`M${x-48} ${y+142}V${y+62}q0-34 48-34t48 34v80z`,'#33475b','#1d2b39',3)+[-1,1].map(d=>`<ellipse cx="${x+d*20}" cy="${y+84}" rx="${15*q}" ry="${35*q}" fill="${bad?'#e2574c':'#f0a79c'}" stroke="#fff" stroke-width="3"/>`).join('')+t(x+62,y+92,s,{b:1,s:28,c:bad?RED:BLUE})
+ let g=r(0,48,700,382,'#d3edfb')+p('M0 48q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0','none',BLUE,3)
+ g+=t(12,30,'surface · 100 kPa',{b:1,c:BLUE})+l(0,425,700,425,'#c9a869',8)+t(12,412,'10 m deep · 200 kPa',{b:1,c:BLUE})
+ g+=man(210,235,1,'6 L')+man(480,85,k>0?1.3:1,k>1?'12 L ?':'? L',k>2)+ar(330,345,405,240,GREY,6)
+ if(k>0)g+=t(12,90,'less water above',{b:1,s:18})+t(12,113,'→ less pressure',{b:1,s:18})+t(12,136,'→ air expands',{b:1,s:18})
+ if(k>1)g+=t(420,300,'P_{1}V_{1} = P_{2}V_{2}',{s:27,c:GREEN,b:1})+t(420,336,'200 × 6 = 100 × V',{s:22,c:GREEN,b:1})
+ if(k>2)g+=t(420,385,'lungs hold only about 6 L!',{b:1,c:RED,s:21})
+ return svg(g)},['The body keeps the air at 37 °C. Which process has the same temperature?','<b>Isothermal</b>: P × V stays the same. 200 × 6 = 100 × V.'],
+ 'V = <b>12 L</b>, twice the chest. The lungs can <b>tear</b>, and air leaks into the chest or the blood.<br><b>Rule: keep breathing out on the way up.</b>','Every 10 m of water adds about 100 kPa. With full lungs, even 1–2 m can hurt. We meet air in the chest again later: pneumothorax.')
+/* ================= 6 work and cycle ================= */
+topic='Work and cycles'
+{
+ const tabs=['Pressure stays','Pressure changes','Cut into strips','Thinner strips']
+ lab('Theory','Work is the area under the line',{tabs,print:3,draw:i=>{
+  const a=axes({x:90,y:360,W:520,H:290,v:[0,4],q:[0,250],vt:[1,2,3,4],pt:[50,100,150,200,250]}),P=v=>50+50*v,n=i===2?4:16
+  let g='',sum=0
+  if(i===0)g+=r(a.X(1),a.Y(100),a.X(3)-a.X(1),360-a.Y(100),'#cfe6f8')+t(a.X(2),a.Y(48),'100 × 2 = 200 J',{a:'middle',b:1,c:BLUE,s:24})
+  if(i>1)for(let j=0;j<n;j++){const v=1+2*j/n;sum+=P(v)*2/n;g+=r(a.X(v),a.Y(P(v)),520*2/n/4,360-a.Y(P(v)),'#cfe6f8','#fff',i===2?3:1)}
+  g+=a.g+(i===0?l(a.X(1),a.Y(100),a.X(3),a.Y(100),RED,6)+head(a.X(3)+4,a.Y(100),0,RED,13):poly([[a.X(1),a.Y(100)],[a.X(3),a.Y(200)]],RED,6)+head(a.X(3)+4,a.Y(200)-2,-.47,RED,13))
+  g+=i>1?t(a.X(2),a.Y(48),'strips add up to '+sum.toFixed(0)+' J',{a:'middle',b:1,c:BLUE,s:22}):''
+  return {g,s:[side('A rectangle','Work = P × ΔV = height × width.',m('Work = <b>area</b> under the line')),side('Now P changes','Which pressure do we use? 100? 200?',m('Neither is right for the whole trip.')),side('Pretend it is flat, 4 times','In each thin strip P hardly changes. Find each small rectangle and add.',m('275 J: a bit too low')),side('More strips, better answer','With endless thin strips we get the exact area.',m('W = ∫ P dV = <b>300 J</b>'),'The sign ∫ is a long “S” for <b>sum</b>.')][i]}
+ }},'1 kPa × 1 L = 1 J. Expanding: the gas does work. Shrinking: we do work on the gas.')
+ ex('Theory','Same start, same end, same work?',3,'<b>Path A</b> goes straight. <b>Path B</b> goes flat, then up.<br>Which path does more work? How much more?',k=>{
+ const a=axes({x:90,y:360,W:520,H:290,v:[0,4],q:[0,250],vt:[1,2,3],pt:[100,200]}),X=a.X,Y=a.Y
+ const pg=(z,f)=>`<polygon points="${z.map(([v,b])=>X(v)+','+Y(b)).join(' ')}" fill="${f}"/>`
+ return svg((k>0?pg([[1,0],[1,100],[3,100],[3,0]],'#cfe6f8')+t(X(2),Y(45),'B: 200 J',{a:'middle',b:1,c:BLUE,s:22}):'')+(k>1?pg([[1,100],[3,200],[3,100]],'#ffe9ac')+t(X(2.42),Y(120),'extra: 100 J',{a:'middle',b:1,c:ORANGE}):'')+a.g+l(X(1),Y(100),X(3),Y(200),RED,6)+head(X(2.1),Y(155),-.47,RED,13)+t(X(1.8),Y(165),'A',{c:RED,b:1,s:26,a:'middle'})+l(X(1),Y(100),X(3),Y(100),BLUE,6)+l(X(3),Y(100),X(3),Y(200),BLUE,6)+head(X(2.1),Y(100),0,BLUE,13)+head(X(3),Y(158),-Math.PI/2,BLUE,13)+t(X(3)+18,Y(120),'B',{c:BLUE,b:1,s:26})+c(X(1),Y(100),9,'#111')+c(X(3),Y(200),9,'#111')+t(X(1)-12,Y(108),'start',{a:'end'})+t(X(3)+14,Y(206),'end'))},
+ ['Path B: rectangle 100 × 2. The part going straight up has <b>no width</b>, so no work.','Path A has the same rectangle plus a triangle: ½ × 2 × 100.'],
+ 'A = <b>300 J</b>, B = <b>200 J</b>. Work depends on the <b>path</b>, not only on start and end.','Start and end are the same, so ΔU is the same. Path A needs 100 J more heat.')
+ lab('Theory','A cycle · go around and come back',{tabs:['Push out','Come back','Net work','Go backwards'],print:2,draw:i=>{
+  const a=axes({x:90,y:360,W:520,H:290,v:[0,2.5],q:[0,700],vt:[1,1.5,2],pt:[200,400,600]}),X=a.X,Y=a.Y,rev=i===3,x1=X(1),x2=X(1.5+.5)
+  let g=''
+  if(i===0)g+=r(x1,Y(600),x2-x1,360-Y(600),'#f8d3cb')+t((x1+x2)/2,Y(300),'+600 J',{a:'middle',b:1,c:RED,s:26})
+  if(i===1)g+=r(x1,Y(600),x2-x1,Y(200)-Y(600),'#fdeee9')+r(x1,Y(200),x2-x1,360-Y(200),'#cfe6f8')+t((x1+x2)/2,Y(80),'−200 J',{a:'middle',b:1,c:BLUE,s:26})
+  if(i>1)g+=r(x1,Y(600),x2-x1,Y(200)-Y(600),'#ffebae')+t((x1+x2)/2,Y(380),rev?'−400 J':'+400 J',{a:'middle',b:1,c:ORANGE,s:28})
+  g+=a.g+l(x1,Y(600),x2,Y(600),RED,6)+head((x1+x2)/2+(rev?-12:12),Y(600),rev?Math.PI:0,RED,15)
+  if(i>0)g+=l(x2,Y(600),x2,Y(200),GREY,5)+l(x1,Y(200),x2,Y(200),BLUE,6)+l(x1,Y(200),x1,Y(600),GREY,5)+head((x1+x2)/2+(rev?12:-12),Y(200),rev?0:Math.PI,BLUE,15)+head(x2,Y(400)+(rev?-10:10),rev?-Math.PI/2:Math.PI/2,GREY,13)+head(x1,Y(400)+(rev?10:-10),rev?Math.PI/2:-Math.PI/2,GREY,13)
+  return {g,s:[side('Hot gas pushes hard','600 kPa × 1 L',m('Gas gives <b>600 J</b>')),side('Cool gas is easy to push back','200 kPa × 1 L',m('We pay back <b>200 J</b>'),'The two sides going up and down have no width: no work.'),side('Work we keep = area inside','600 − 200 = 400 J every turn.',m('Clockwise ↻ = <b>engine</b><br>heat → work'),'Back at the start, so ΔU = 0.'),side('Same loop, other way','Now we pay 400 J every turn.',m('Anticlockwise ↺ = <b>pump or fridge</b><br>work → move something'))][i]}
+ }},'A cycle returns to its first state. That is why an engine can run all day.')
+}
+{
+ const g4=1.4,V0=.1,V1=.5,Pc=100*5**g4,P3=Pc*2.5,P4=P3/5**g4
+ const vol=th=>V0+(V1-V0)*(1-Math.cos(th))/2
+ const state=f=>{const d=f/200*720,V=vol(d*Math.PI/180);return d<180?[V,100]:d<360?[V,100*(V1/V)**g4]:d<540?[V,P3*(V0/V)**g4]:[V,100]}
+ const axis={x:385,y:365,W:275,H:295,v:[0,.55],q:[0,2500],vt:[.1,.3,.5],pt:[100,1000,2000]}
+ const loop=a=>({cmp:range(V1,V0).map(v=>[a.X(v),a.Y(100*(V1/v)**g4)]),sp:[[a.X(V0),a.Y(Pc)],[a.X(V0),a.Y(P3)]],pw:range(V0,V1).map(v=>[a.X(v),a.Y(P3*(V0/v)**g4)]),dr:[[a.X(V1),a.Y(P4)],[a.X(V1),a.Y(100)]],io:[[a.X(V0),a.Y(100)],[a.X(V1),a.Y(100)]]})
+ const st=[['1 Intake','Piston goes <b>down</b>. Fresh air and fuel come in.','Isobaric: the valve is open to the air, P stays near 100 kPa.'],['2 Compression','Valves shut. Piston goes <b>up</b> and squeezes.','Adiabatic: too fast for heat to escape. The gas gets hot.'],['Spark!','The fuel burns in an instant. P jumps up.','Isochoric: the piston has no time to move. <b>Heat goes in here.</b>'],['3 Power','Hot gas pushes the piston <b>down</b>. The car moves.','Adiabatic: the gas does work and cools.'],['4 Exhaust','Valve opens, P drops. Piston goes <b>up</b> and pushes old gas out.','Isochoric drop, then isobaric. <b>Waste heat leaves here.</b>']]
+ lab('Engineer','Petrol engine · four strokes, one loop',{tabs:['1 Intake','2 Compression','Spark','3 Power','4 Exhaust'],fixed:'<div class="sprite"></div>',presets:[[25],[78],[100],[125],[175]],sliders:[{name:'Turn the engine',min:0,max:199,fmt:()=>''}],play:0,ms:9000,print:3,
+  tabOf:([f])=>[50,98,103,150].filter(n=>f>=n).length,
+  draw:(i,[f])=>{const a=axes(axis),L=loop(a);let [V,P]=state(f);if(i===2){V=V0;P=Pc+(P3-Pc)*(f-98)/4}
+   const hot=[L.io,L.cmp,L.sp,L.pw,[...L.dr,...L.io.slice().reverse()]][i]
+   const g=a.g+`<polygon points="${[...L.cmp,...L.pw].map(q=>q.join(',')).join(' ')}" fill="#fff0bd"/>`+Object.values(L).map(z=>poly(z,'#93a4b4',3)).join('')+poly(hot,RED,6)+head(...(()=>{const n=hot.length,q=hot[n-1],z=hot[Math.max(0,n-8)];return [q[0],q[1],Math.atan2(q[1]-z[1],q[0]-z[0])]})(),RED,12)+c(a.X(V),a.Y(P),11,BLUE)+l(a.X(.165),a.Y(830),a.X(.27),a.Y(1420),ORANGE,2)+t(a.X(.275),a.Y(1450),'net work',{c:ORANGE,b:1,s:18})+t(a.X(.3),a.Y(2350),'dot = gas now',{c:BLUE,b:1,s:18})
+   return {g,s:side(st[i][0],st[i][1],m(st[i][2]))}},
+  after:(root,[f])=>{const n=Math.round(f)%200;root.querySelector('.sprite').style.backgroundPosition=(-300*(n%10))+'px '+(-400*Math.floor(n/10))+'px'},credit:'Engine: Zephyris, CC BY-SA 3.0 · simple “Otto cycle” model, numbers for teaching'},'Only the closed loop gives work. Intake and exhaust just change the air.')
+ lab('Engineer','How much work do we keep?',{tabs:['Power gives','Compression costs','Net work'],print:2,draw:i=>{
+  const a=axes({x:100,y:365,W:510,H:300,v:[0,.55],q:[0,2500],vt:[.1,.2,.3,.4,.5],pt:[500,1000,1500,2000,2500]}),L=loop(a),b=365,area=(z,f)=>`<polygon points="${z.map(q=>q.join(',')).join(' ')}" fill="${f}"/>`
+  const under=z=>[...z,[z[z.length-1][0],b],[z[0][0],b]]
+  let g=i===0?area(under(L.pw),'#f8d3cb'):i===1?area(under(L.pw),'#fdf1ee')+area(under(L.cmp),'#cfe6f8'):area([...L.cmp,...L.pw],'#ffe08a')
+  g+=a.g+poly(L.cmp,BLUE,5)+poly(L.pw,RED,5)+poly(L.sp,GREY,5)+poly(L.dr,GREY,5)
+  const mid=(z,co,k=.5)=>{const n=Math.floor(z.length*k),q=z[n],y=z[n-1];return head(q[0],q[1],Math.atan2(q[1]-y[1],q[0]-y[0]),co,14)}
+  g+=mid(L.cmp,BLUE)+mid(L.pw,RED)+head(a.X(V0),a.Y(1700),-Math.PI/2,GREY,13)+t(a.X(V0)-14,a.Y(1650),'spark',{a:'end'})+t(a.X(.23),a.Y(1080),'power',{c:RED,b:1})+t(a.X(V1)+12,a.Y(200),'exhaust',{s:17})
+  g+=t(a.X(.3),a.Y(1600),['+282 J','−113 J','= 169 J'][i],{b:1,s:34,c:[RED,BLUE,ORANGE][i]})
+  return {g,s:[side('Power stroke','Area under the top line.',m('Gas gives <b>282 J</b>')),side('Compression stroke','Area under the bottom line.',m('We must pay <b>113 J</b>')),side('We keep the area inside','282 − 113 = <b>169 J</b> every cycle.',m('The spark puts in 357 J of heat.<br>169 / 357 ≈ <b>47%</b> becomes work.'),'The rest leaves as hot exhaust. A real engine keeps only 25–40%.')][i]}
+ }},'Efficiency = work out ÷ heat in.')
+}
+ex('Engineer','Where does your petrol money go?',3,'Each cycle: fuel gives <b>1,000 J</b>. The power stroke gives <b>400 J</b>. Compression costs <b>150 J</b>.<br>What percent moves the car?',k=>{
+ let g=r(40,90,150,220,'#f8d3cb',RED,3,8)+t(115,185,'fuel',{a:'middle',b:1,s:24})+t(115,218,'1,000 J',{a:'middle',s:24})
+ g+=r(290,120,140,160,'#eef2f6','#4a5b6b',4,12)+t(360,195,'engine',{a:'middle',b:1,s:22})+ar(200,200,282,200,RED,12)
+ if(k>0)g+=ar(438,150,520,105,BLUE,8)+t(530,90,'work we keep',{c:BLUE,b:1})+t(530,120,k>1?'250 J':'400 − 150 = ?',{c:BLUE,b:1,s:24})
+ if(k>1)g+=ar(438,255,520,310,ORANGE,18)+t(530,318,'waste heat',{c:ORANGE,b:1})+t(530,348,k>2?'750 J':'?',{c:ORANGE,b:1,s:24})
+ return svg(g)},['Net work = what the gas gives − what we pay back = 400 − 150.','Efficiency = net work ÷ heat in. The 1st law gives the waste: 1,000 = work + waste.'],
+ '250 / 1,000 = <b>25%</b>. The other 750 J only warms the air. Can we do better? Ask the <b>2nd law</b>.','')
+/* ================= 7 second law ================= */
+topic='2nd law'
+{
+ const pos=[[45,45],[95,70],[50,100],[100,125]],CL=[RED,BLUE,GREEN,ORANGE]
+ const bx=(x,y,W,mask,q=9)=>{const s=W/300;let g=r(x,y,W,170*s,'#fff','#4a5b6b',3,4)+l(x+W/2,y,x+W/2,y+170*s,'#9aa7b4',2,'5 5');pos.forEach(([a,b],i)=>g+=c(x+(a+(mask[i]?0:150))*s,y+b*s,q,CL[i],'#fff',1));return g}
+ const six=[[1,1,0,0],[1,0,1,0],[1,0,0,1],[0,1,1,0],[0,1,0,1],[0,0,1,1]]
+ lab('Theory','Why does heat go one way? Count the ways',{tabs:['All left','2 and 2','Count all','Many balls'],print:2,draw:i=>({g:
+  i===0?bx(175,120,350,[1,1,1,1],15)+t(350,360,'1 way',{a:'middle',b:1,s:32,c:RED}):
+  i===1?six.map((q,k)=>bx(40+(k%3)*215,60+Math.floor(k/3)*145,190,q,9)).join('')+t(350,390,'6 ways',{a:'middle',b:1,s:32,c:GREEN}):
+  i===2?[1,4,6,4,1].map((n,k)=>r(80+k*112,330-n*42,80,n*42,k===2?'#9bd3b0':'#cfe0f1','#4a5b6b',2)+t(120+k*112,320-n*42,n,{a:'middle',b:1,s:26})+t(120+k*112,360,`${4-k} | ${k}`,{a:'middle',s:22})).join('')+t(350,400,'balls on the left | right',{a:'middle'}):
+  (()=>{let g=r(100,60,500,260,'#fff','#4a5b6b',4,6)+l(350,60,350,320,'#9aa7b4',2,'6 6');for(let k=0;k<100;k++)g+=c(116+((k*137.5)%470),74+((k*89.3)%232),7,k%2?RED:BLUE,'#fff',1);return g+t(350,370,'100 balls all on the left: 1 chance in 10^{30}'.replace('^{30}','³⁰'),{a:'middle',b:1,s:24,c:RED})})(),
+  s:[side('4 balls, a box with 2 halves','Shake it. How often are all 4 on the left?',m('Only <b>1 way</b>')),side('Mixed: 2 left, 2 right','Many more ways to do it.',m('<b>6 ways</b>')),side('16 ways in total','Mixed wins, simply because it has more ways.',m('<b>Entropy</b> = how many ways.<br>Nature moves to more ways.')),side('Your room has 10<sup>27</sup> molecules','They never all go to one corner.',m('<b>2nd law:</b> total entropy never goes down.'),'Heat spreading from hot to cold is the same story.')][i]})},'No force pushes things to mix. Mixed is just far more likely.')
+ lab('Theory','Even a perfect engine wastes heat',{tabs:['300 K room, 500 K fire','Hotter fire'],presets:[[500],[900]],sliders:[{name:'Fire temperature',min:350,max:1200,step:10,fmt:v=>v+' K'}],tabOf:([T])=>T>520?1:0,draw:(i,[T])=>{
+  const e=1-300/T,W=1000*e,L=1000-W,hh=k=>k*.13
+  const g=r(40,20,300,62,'#f8b09e',RED,3,10)+t(190,59,'fire  '+T+' K',{a:'middle',b:1,s:24})+r(40,350,300,62,'#bfdef6',BLUE,3,10)+t(190,389,'room  300 K',{a:'middle',b:1,s:24})+
+   r(190-hh(1000)/2,82,hh(1000),90,RED)+t(270,130,'1,000 J in',{c:RED,b:1})+c(190,215,68,'#eef2f6','#4a5b6b',4)+t(190,222,'engine',{a:'middle',b:1,s:22})+
+   r(190-hh(L)/2,283,hh(L),50,ORANGE)+`<path d="M${190-hh(L)/2-12} 330h${hh(L)+24}l${-hh(L)/2-12} 20z" fill="${ORANGE}"/>`+t(275,322,L.toFixed(0)+' J waste',{c:ORANGE,b:1})+
+   r(258,215-hh(W)/2,120,hh(W),GREEN)+`<path d="M376 ${215-hh(W)/2-12}v${hh(W)+24}l28 ${-hh(W)/2-12}z" fill="${GREEN}"/>`+t(420,208,'work',{c:GREEN,b:1,s:22})+t(420,238,W.toFixed(0)+' J',{c:GREEN,b:1,s:26})
+  return {g,s:side('Best possible = '+(e*100).toFixed(0)+'%','Fire loses entropy. The room must gain at least as much. So some heat <b>must</b> go to the room.',m('best efficiency = 1 − T_{cold} / T_{hot}'.replace(/_\{(\w+)\}/g,'<sub>$1</sub>')+`<br>1 − 300/${T} = <b>${(e*100).toFixed(0)}%</b>`),'T is in kelvin: °C + 273.')}}},'Entropy change of a big body = Q/T. Fire: −1000/500 = −2 J/K. Room must gain at least 2 J/K = 600 J/300 K.')
+}
+lab('Theory','Where does 1 − T<sub>cold</sub> / T<sub>hot</sub> come from?',{tabs:['1 Count energy','2 Count entropy','3 Put together'],print:2,draw:i=>{
+ const T=(y,x,o={})=>t(20,y,x,{s:25,...o})
+ let g=T(32,'1st law: energy',{c:BLUE,b:1,s:22})+T(72,'W = Q_{h} − Q_{c}')+T(116,'efficiency η = W / Q_{h} = 1 − Q_{c} / Q_{h}')+t(660,116,'(1)',{s:22,c:GREY})
+ if(i>0)g+=l(20,140,680,140,'#d5dde5')+T(174,'2nd law: total entropy never falls',{c:BLUE,b:1,s:22})+T(214,'fire: − Q_{h} / T_{h}',{c:RED})+t(270,214,'room: + Q_{c} / T_{c}',{s:25,c:BLUE})+t(500,214,'engine: 0',{s:25,c:GREY})+T(258,'− Q_{h} / T_{h} + Q_{c} / T_{c} ≥ 0')+T(302,'so   Q_{c} / Q_{h} ≥ T_{c} / T_{h}')+t(660,302,'(2)',{s:22,c:GREY})
+ if(i>1)g+=r(20,335,660,84,'#e6f5ec',GREEN,3,12)+t(350,389,'(2) into (1):   η ≤ 1 − T_{c} / T_{h}',{a:'middle',b:1,s:32,c:GREEN})
+ return {g,s:[side('Fire 500 K, room 300 K','Take <b>1,000 J</b> from the fire.',m('Less waste Q<sub>c</sub> → better engine.<br>But how small can Q<sub>c</sub> be?'),'h = hot (fire), c = cold (room).'),side('The room must gain enough','Fire loses 1,000 / 500 = <b>2 J/K</b>.<br>Room must gain at least 2 J/K.',m('Q<sub>c</sub> ≥ 2 × 300 = <b>600 J</b>'),'Engine: back to the start each turn, so 0. Work carries no entropy.'),side('The best possible','Waste at least 600 J, keep at most 400 J.',m('1 − 600/1,000 = <b>40%</b><br>1 − 300/500 = <b>40%</b> ✓'),'T must be in kelvin.')][i]}}},'Entropy change of a big body = heat ÷ temperature. The same heat matters more to a cold body than to a hot one.')
+ex('Engineer','Can an open fridge cool the room?',3,'Hot day. You leave the fridge door open. It takes <b>200 J</b> from the inside and uses <b>100 J</b> of electricity.<br>Does the room get cooler?',k=>{
+const jar=(x,y,w,h,co)=>r(x,y,w,h,co,'#7b8b99',1.5,4)+r(x+2,y-6,w-4,7,'#8b6b57','none',0,2)
+ let g=r(30,40,160,340,'#5b6672','#333f4a',3,6)+r(42,52,136,312,'#f4fafe','#b9cbe0',2,4)+r(48,58,124,52,'#fff','#b9cbe0',2,4)+t(110,90,'freezer',{a:'middle',s:15,c:GREY})
+ g+=l(42,182,178,182,'#9fb4c6',3)+l(42,252,178,252,'#9fb4c6',3)+jar(56,142,24,38,'#c98a4b')+jar(84,152,22,28,'#c98a4b')+r(118,150,48,28,'#f7d0cf','#c9a3a3',1.5,4)+[126,142,158].map(x=>c(x,166,7,RED,'none')).join('')+jar(56,212,28,38,'#f3dc6b')+jar(90,220,26,30,'#f0a04b')
+ g+=r(48,262,124,92,'#e8f2f9','#b9cbe0',2,4)+[62,86,110,134,158].map((x,n)=>c(x,338,12,n<2?RED:n<3?ORANGE:'#7bb35a','none')+c(x,313,12,n<2?RED:n<3?ORANGE:'#7bb35a','none')).join('')
+ g+=p('M190 44L318 22V404L190 378Z','#eef3f7','#333f4a',3)+[[128,44],[262,44],[358,28]].map(([y,h])=>p(`M202 ${y}L306 ${y+(y<200?-3:5)}v${-h*.5}L202 ${y-h*.45}Z`,'#ffffffaa','#9fb4c6',2)).join('')
+ g+=[212,244,276].map(x=>r(x,72,24,44,'#8fd0f0','#5a9cc4',1.5,2)).join('')+[214,260].map(x=>p(`M${x+12} 160h12v14q12 8 12 24v56h-36v-56q0-16 12-24z`,'#f28a3c','#b8560f',1.5)).join('')+[212,244,276].map(x=>jar(x,318,24,34,'#d98a35')).join('')
+ g+=r(390,14,290,66,'#f8b09e',RED,3,10)+t(535,55,k>2?'room gets +100 J':'room  35 °C',{a:'middle',b:1,s:24})+r(390,350,290,66,'#bfdef6',BLUE,3,10)+t(535,391,'inside fridge  4 °C',{a:'middle',b:1,s:24})+c(500,215,56,'#eef2f6','#4a5b6b',4)+t(500,222,'pump',{a:'middle',b:1,s:22})
+ g+=ar(500,346,500,278,k>0?BLUE:'#b9c3cd',k>0?12:5)+ar(690,215,562,215,k>0?ORANGE:'#b9c3cd',k>0?7:5)+t(690,196,'electricity',{a:'end',c:ORANGE,b:1})+ar(500,154,500,86,k>1?RED:'#b9c3cd',k>1?17:5)
+ if(k>0)g+=t(478,322,'200 J',{a:'end',c:BLUE,b:1,s:24})+t(690,250,'100 J',{a:'end',c:ORANGE,b:1,s:24})
+ if(k>1)g+=t(530,132,'300 J',{c:RED,b:1,s:24})
+ if(k>2)g+=t(690,106,'−200 + 300',{a:'end',b:1,s:19})
+ return svg(g)},['A fridge does not destroy heat. It <b>moves</b> heat from the inside to the black pipes at the back.','1st law: heat out at the back = 200 + 100.'],
+ 'No! The room gets <b>100 J warmer</b> each time. An air conditioner works because its hot side is <b>outside</b> the house.','A fridge is the engine loop run backwards: work in, heat moved from cold to hot.')
+ex('Med','Is your muscle a heat engine?',3,'Body <b>37 °C</b>, room <b>25 °C</b>. Real muscle turns about <b>25%</b> of food energy into work.<br>Could muscle be a heat engine like a car?',k=>{
+ let g=l(100,360,640,360,INK,3)
+ const bar=(x,h,co,s,n)=>r(x,360-h*10,120,h*10,co,'#4a5b6b',2)+t(x+60,348-h*10,s,{a:'middle',b:1,s:26})+t(x+60,388,n,{a:'middle'})
+ g+=bar(440,25,'#9bd3b0','25%','real muscle')
+ g+=k>1?bar(180,3.9,'#f3b3a4','3.9%','best heat engine'):t(240,340,'?',{a:'middle',s:44,b:1,c:RED})+t(240,388,'best heat engine',{a:'middle'})
+ if(k>0)g+=t(240,60,'37 + 273 = 310 K',{a:'middle',b:1,c:RED})+t(240,92,'25 + 273 = 298 K',{a:'middle',b:1,c:BLUE})
+ return svg(g)},['Use kelvin: add 273 to each temperature.','Best engine = 1 − 298/310.'],
+ 'Best = <b>3.9%</b>, but muscle reaches 25%. So muscle is <b>not</b> a heat engine. It uses chemical energy (ATP) directly.','You do not run because you are hot. You are hot because you run.')
+/* ================= 9 heart ================= */
+ex('Engineer','Is an electric car a heat engine?',2,'A petrol car burns fuel. An electric car uses a battery.<br>Which one is a <b>heat engine</b>? Which one wastes less?',k=>{
+ const bx=(x,y,w,a,b,f,s)=>r(x,y,w,72,f,s,3,10)+t(x+w/2,y+(b?31:43),a,{a:'middle',b:1,s:20})+(b?t(x+w/2,y+56,b,{a:'middle',s:17}):'')
+ const chain=(y,q,f,s)=>q.map(([a,b],n)=>bx(n*180,y,150,a,b,f[n],s)+(n<3?ar(n*180+152,y+36,n*180+178,y+36,s,4):'')).join('')
+ let g=t(0,24,'Petrol car',{b:1,s:23,c:RED})+t(0,216,'Electric car',{b:1,s:23,c:BLUE})
+ g+=k>0?chain(38,[['fuel',''],['burn','about 2,500 K'],['heat','hot gas pushes'],['motion','25–30%']],['#fff','#ffd9a0','#f8b09e','#d5efdc'],RED)+ar(435,112,435,152,ORANGE,12)+t(455,145,'70–75% lost as heat',{c:ORANGE,b:1}):bx(0,38,150,'fuel','','#fff',RED)+t(345,85,'?',{a:'middle',s:40,b:1,c:RED})+bx(540,38,150,'motion','','#d5efdc',RED)
+ g+=k>1?chain(230,[['battery',''],['electricity',''],['motor','magnets push'],['motion','about 90%']],['#fff','#e3effa','#cfe0f1','#d5efdc'],BLUE)+ar(435,304,435,330,ORANGE,4)+t(455,328,'about 10% lost',{c:ORANGE,b:1}):bx(0,230,150,'battery','','#fff',BLUE)+t(345,277,'?',{a:'middle',s:40,b:1,c:BLUE})+bx(540,230,150,'motion','','#d5efdc',BLUE)
+ if(k>2)g+=r(0,352,690,72,'#fff8e2','#e0ac20',2,10)+t(345,381,'The catch: power station → charger → battery',{a:'middle',b:1,s:20})+t(345,408,'burning gas there loses about half, charging loses about 10%',{a:'middle',s:18})
+ return svg(g)},['Petrol must become <b>heat</b> first. So the 2nd law takes its share.','Battery → magnets → motion. There is <b>no heat step</b>.'],
+ 'The <b>petrol car</b>. The electric car is not a heat engine, just like your muscle. It wastes less on the road, but some waste is moved to the power station.','Fire at 2,500 K and air at 300 K: perfect limit 88%. Real engines lose much more to exhaust, walls and friction.')
+topic='Heart'
+const heart=(V,mi,ao,pr)=>{const s=.55+.45*(V-30)/90
+ return p('M70 172C10 240 62 398 160 412C258 398 310 240 250 172Z','#d99a8f','#9c5146',4)+p(`M95 172C${160-92*s} 232 ${160-66*s} ${180+165*s} 160 ${188+178*s}C${160+66*s} ${180+165*s} ${160+92*s} 232 225 172Z`,`rgb(${200+30*pr},${105-75*pr},${100-60*pr})`,'#9c5146',2)+
+ p('M95 172V140C30 150 18 60 95 52C150 48 160 110 135 140V172Z','#f3c6be','#9c5146',4)+p('M185 172V95Q185 20 260 20H300V62H268Q228 62 228 100V172Z','#e2776c','#9c5146',4)+
+ (mi?l(95,168,103,200,INK,6)+l(135,168,127,200,INK,6):l(93,170,137,170,INK,7))+(ao?l(187,168,193,140,INK,6)+l(226,168,220,140,INK,6):l(185,168,228,168,INK,7))+
+ (mi?ar(112,105,116,235,BLUE,7):'')+(ao?ar(206,245,206,75,'#fff',7):'')+t(88,95,'LA',{b:1,s:18,a:'middle'})+t(160,280,'LV',{b:1,s:27,a:'middle',c:'#fff'})+t(256,47,'aorta',{s:17,b:1,a:'middle',c:'#fff'})+ar(303,41,336,41,RED,5)+t(238,84,'big artery',{s:15,c:RED,b:1})+t(238,102,'to the body',{s:15,c:RED,b:1})+t(0,22,'LA = left atrium',{s:16,b:1})+t(0,40,'blood from the lungs',{s:14})+t(160,430,'LV = left ventricle',{s:16,b:1,a:'middle'})}
+lab('Med','What is LV pressure?',{tabs:['Heart relaxes','Heart squeezes','Your arm cuff'],print:1,draw:i=>{
+ const P=[8,115,115][i],g=heart(i?85:115,i===0,i>0,i?1:.1)+r(400,60,44,310,'#fff','#4a5b6b',4,20)+r(405,365-P*2.35,34,P*2.35,i?RED:'#7db3dd','none',0,14)+[0,40,80,120].map(k=>l(446,365-k*2.35,458,365-k*2.35)+t(466,371-k*2.35,k)).join('')+t(370,40,'LV pressure (mmHg)',{b:1})+l(230,270,396,365-P*2.35,GREY,2,'6 6')+
+ (i===2?r(540,120,140,86,'#cfe0f1',BLUE,3,10)+t(610,155,'arm: 120 / 80',{a:'middle',b:1,s:18})+t(610,182,'in the artery',{a:'middle',s:17}):'')
+ return {g,s:[side('Follow the blood','<b>LA</b> (left atrium, waiting room) → <b>LV</b> (left ventricle, strong pump) → <b>aorta</b> (biggest artery) → body.',m('<b>LV pressure</b> = how hard the blood pushes on the wall inside this room.'),'Relaxed: only about 5–10 mmHg.'),side('The muscle squeezes','Pressure jumps to about 120 mmHg. The aortic valve opens and blood shoots out.',m('Black bars = valves.<br>They open only one way.')),side('Not the same as 120/80','The cuff reads the <b>artery</b>.',m('Top number 120: the valve is open, LV and artery push together.'),'Bottom number 80: valve closed. The artery stays at 80 while LV falls to about 5.')][i]}}},'The heart has 4 rooms. We draw only the left side. 1 mmHg ≈ 133 Pa.')
+{
+ const pt=(i,f)=>[[50+70*f,5+5*f*f],[120,10+70*f],[120-70*f,80+20*f+30*Math.sin(Math.PI*f)],[50,100-95*f]][i]
+ const S=[['1 Fill','Mitral valve open. Blood comes in, volume goes up, pressure stays low.',BLUE],['2 Squeeze','Both valves shut. Volume cannot change, so only pressure goes up.',ORANGE],['3 Eject','Aortic valve open. 70 mL goes out to the body.',RED],['4 Relax','Both valves shut. Pressure falls. Then start again.',GREEN]]
+ lab('Med','One heartbeat is one loop',{tabs:S.map(q=>q[0]),presets:[[50],[150],[250],[350]],sliders:[{name:'Time in the beat',min:0,max:399,fmt:()=>''}],play:0,ms:7000,print:2,tabOf:([x])=>Math.floor(x/100),draw:(i,[x])=>{
+  const f=(x%100)/100,[V,P]=pt(i,f),a=axes({x:395,y:365,W:260,H:295,v:[30,140],q:[0,130],vt:[50,85,120],pt:[0,40,80,120],vl:'LV volume (mL)',pl:'LV pressure (mmHg)'}),L=[0,1,2,3].map(k=>range(0,1,50).map(s=>{const q=pt(k,s);return [a.X(q[0]),a.Y(q[1])]}))
+  let g=heart(V,i===0,i===2,Math.min(1,P/110))+a.g+`<polygon points="${L.flat().map(q=>q.join(',')).join(' ')}" fill="#fff0bd"/>`
+  L.forEach((z,k)=>{const q=z[29],y=z[24];g+=poly(z,S[k][2],k===i?8:4)+head(q[0],q[1],Math.atan2(q[1]-y[1],q[0]-y[0]),S[k][2],k===i?17:13)})
+  ;[[85,16],[127,45],[85,101],[43,50]].forEach(([v,b],k)=>g+=t(a.X(v),a.Y(b)+(k===0?-4:0),k+1,{a:'middle',b:1,s:24,c:S[k][2]}))
+  g+=t(a.X(85),a.Y(66),'work',{a:'middle',b:1,c:ORANGE,s:22})+t(a.X(85),a.Y(54),'≈ 0.96 J',{a:'middle',b:1,c:ORANGE,s:20})+c(a.X(V),a.Y(P),11,INK)
+  return {g,s:side(S[i][0],S[i][1],m(`${V.toFixed(0)} mL · ${P.toFixed(0)} mmHg`)+(i===1||i===3?`<p>Same volume = ${w('isochoric')}. In the heart we say <b>isovolumetric</b>.</p>`:'<p>Area inside = work done on the blood, each beat.</p>'))}},credit:'Simple teaching model of the left ventricle'},'An engine loop turns clockwise: gas gives work. This loop turns the other way: the muscle gives work to the blood.')
+}
+{
+ const cx=364,cy=200,arc=(a,b,co)=>{const R=186,A=q=>[cx+R*Math.cos(q*Math.PI/180),cy+R*Math.sin(q*Math.PI/180)],[x1,y1]=A(a),[x2,y2]=A(b);return p(`M${x1} ${y1}A${R} ${R} 0 ${b-a>180?1:0} 1 ${x2} ${y2}`,'none',co,13)}
+ const tab=(x,y,s,co,x2,y2)=>r(x,y,122,42,co,'none',0,10)+t(x+61,y+29,s,{a:'middle',b:1,c:'#fff',s:21})+(x<300?ar(x+124,y+21,x2,y2,co,4):ar(x-2,y+21,x2,y2,co,4))
+ const over=svg(arc(-58,6,ORANGE)+arc(10,58,RED)+arc(62,148,GREEN)+arc(152,298,BLUE)+tab(0,150,'1 Fill',BLUE,176,178)+tab(578,110,'2 Squeeze',ORANGE,546,136)+tab(578,290,'3 Eject',RED,534,300)+tab(60,370,'4 Relax',GREEN,270,372))
+ add('Med','Compare to your textbook',`<div class="two"><div class="fig"><img src="images/heart2.jpeg" alt="Cardiac cycle wheel with five hearts"><div style="position:absolute;inset:0">${over}</div></div><div class="side"><h3>5 pictures, 4 sides of the loop</h3>
+<table class="t"><tr><th>Side of the loop</th><th>Pictures</th></tr><tr><td style="color:${BLUE}"><b>1 Fill</b></td><td>Ventricular filling<br>+ Atrial contraction</td></tr><tr><td style="color:${ORANGE}"><b>2 Squeeze</b></td><td>Ventricular contraction</td></tr><tr><td style="color:${RED}"><b>3 Eject</b></td><td>Ventricular ejection</td></tr><tr><td style="color:${GREEN}"><b>4 Relax</b></td><td>Isovolumetric relaxation</td></tr></table>${m('Filling has two parts: blood falls in by itself, then the atrium squeezes the last bit in. Same valve open, so <b>one side</b>.')}</div></div><div class="credit">OpenStax College, CC BY 3.0</div>`,'The last squeeze from the atrium is called the atrial kick.')
+}
+ex('Med','High blood pressure: how much more work?',3,'Both hearts send out <b>70 mL</b> per beat. Filling pressure is 5 mmHg. One pushes at <b>100</b>, the other at <b>150 mmHg</b>.<br>How much more work is that? What happens to the heart after years?',k=>{
+ if(k>2){
+  const ring=(x,a,b,s,co)=>c(x,130,a,'#d99a8f','#9c5146',4)+c(x,130,b,'#a8323a','#9c5146',2)+t(x,250,s,{a:'middle',b:1,s:21,c:co}),bx=(x,a,b,f)=>r(x,290,122,70,f,'#4a5b6b',2,10)+t(x+61,b?320:332,a,{a:'middle',b:1,s:18})+(b?t(x+61,344,b,{a:'middle',b:1,s:18}):'')
+  return svg(t(350,20,'cut through the LV',{a:'middle',c:GREY})+ring(180,82,58,'normal wall',BLUE)+ring(520,96,38,'thick wall, less room',RED)+ar(300,130,395,130,GREY,6)+t(348,112,'years',{a:'middle'})+[['high','pressure','#fdeee9'],['more','work','#fbdcd3'],['thick','wall','#f8c4b8'],['stiff, needs','more oxygen','#f3a898'],['heart','failure','#e2776c']].map((q,n)=>bx(n*143,...q)+(n<4?ar(n*143+123,325,n*143+142,325,INK,3):'')).join('')+t(350,410,'Treat high blood pressure early, even if you feel fine.',{a:'middle',b:1,s:22,c:GREEN}))
+ }
+ const one=(x,P,co,s)=>{const a=axes({x,y:365,W:225,H:285,v:[30,140],q:[0,170],vt:[50,120],pt:[5,P],vl:'Volume (mL)',pl:s}),X=a.X,Y=a.Y
+  return a.g+r(X(50),Y(P),X(120)-X(50),Y(5)-Y(P),k>0?(P>120?'#f8c4b8':'#cfe6f8'):'none',co,5)+head((X(50)+X(120))/2-8,Y(P),Math.PI,co,13)+head((X(50)+X(120))/2+8,Y(5),0,co,13)+head(X(120),Y(P/2),-Math.PI/2,co,13)+head(X(50),Y(P/2),Math.PI/2,co,13)+(k>1?t((X(50)+X(120))/2,Y(P/2)+7,`${P-5} × 70`,{a:'middle',b:1,s:22}):'')}
+ return svg(one(65,100,BLUE,'Normal (mmHg)')+one(415,150,RED,'High (mmHg)'))},['Work is the <b>area inside</b> each loop. Colour it in.','Width is the same (70 mL). Compare only the heights: 100 − 5 = 95 and 150 − 5 = 145.'],
+ '145 / 95 ≈ <b>1.5 times</b> the work, 100,000 beats a day. A thick arm muscle is healthy. A <b>thick heart wall is not</b>: it is stiff, fills badly and can fail.','In joules: about 0.89 J and 1.35 J per beat.')
+/* ================= 10 narrow vessels ================= */
+topic='Narrow vessels'
+lab('Med','Half the radius: how much blood gets through?',{tabs:['Guess first','Same push','Same flow'],presets:[[50],[50],[50]],sliders:[{name:'Radius',min:50,max:100,step:5,fmt:v=>v+' %'}],print:1,draw:(i,[q])=>{
+ const s=q/100,F=s**4,R=52
+ let g=p('M20 38H680M20 142H680','none','#9c5146',2)+t(350,24,'normal vessel',{a:'middle',c:GREY,s:17})+r(20,38,660,104,'#fbe9e6')+r(20,90-R*s,660,2*R*s,'#e2776c','#9c5146',4)+ar(60,90,170,90,'#fff',7)+t(350,97,'blood',{a:'middle',c:'#fff',b:1})
+ const bars=(y,n,v,co)=>t(20,y-10,n,{b:1})+r(20,y,520*v,30,co,'none',0,4)
+ if(i===0)g+=t(350,230,'Push stays the same. Flow becomes…',{a:'middle',s:24})+['1/2','1/4','1/8','1/16'].map((x,k)=>r(100+k*130,270,105,80,'#ebf4ff','#91b5de',3,12)+t(152+k*130,322,x,{a:'middle',b:1,s:32,c:BLUE})).join('')
+ if(i===1)g+=bars(210,'Normal flow',1,'#cfe0f1')+t(552,232,'100 %',{b:1})+bars(300,'Flow now',F,RED)+t(32+520*F,322,(F*100).toFixed(F<.1?1:0)+' %',{b:1,s:24,c:RED})+t(350,395,q===50?'½ × ½ × ½ × ½ = 1/16':'flow follows radius × radius × radius × radius',{a:'middle',b:1,s:22,c:GREEN})
+ if(i===2)g+=bars(210,'Normal push needed',1/16,'#cfe0f1')+t(66,232,'1 ×',{b:1})+bars(300,'Push needed now',1/F/16,RED)+t(32+520/F/16,322,(1/F).toFixed(1).replace('.0','')+' ×',{b:1,s:24,c:RED})+t(350,395,'same blood, much more pressure',{a:'middle',b:1,s:22,c:GREEN})
+ return {g,s:[side('Hands up!','The vessel becomes half as wide, all along its length.','Vote before we go on.'),side('Not ½. Not ¼.','At half the radius only <b>1/16</b> gets through.',m('Poiseuille: <b>Q ∝ r⁴</b><br>(Q here = flow, not heat)'),'Try 90%: a small change already costs a third.'),side('Or push harder','To keep the same flow, the pressure difference must be <b>16 times</b> bigger.',m('This is why small arteries control your blood pressure.'))][i]}}},'Valid for smooth, slow flow in a long thin tube. 0.9⁴ = 0.66.')
+{
+ const pr=(x,R,n)=>{let g=r(x,225-R,240,2*R,'#fbe3df','#9c5146',4);for(let k=-n;k<=n;k++){const y=k/(n+.6),v=(1-y*y)*190*(R/80)**2;g+=ar(x+8,225+y*R,x+8+Math.max(16,v),225+y*R,RED,R>50?4:3)}return g}
+ add('Med','Why 1/16? Two things go wrong at once',`<div class="two" style="height:auto"><div>${svg(t(20,30,'Normal',{b:1,s:24})+t(20,64,'fast in the middle, slow at the wall',{s:17})+t(400,30,'Half radius',{b:1,s:24,c:RED})+t(400,64,'every drop is close to the wall',{s:17,c:RED})+pr(20,80,3)+pr(400,40,2)+c(140,370,46,'#e2776c','#9c5146',4)+t(200,378,'area 1',{b:1,s:22})+c(520,370,23,'#e2776c','#9c5146',4)+t(560,378,'area ¼',{b:1,s:22,c:RED}))}</div>
+ <div class="side">${side('Less room, slower blood','<b>Area</b> = π r² &nbsp;→ <b>¼</b>','<b>Speed</b> = ΔP r² / (8 μ L) &nbsp;→ <b>¼</b>',m('Flow = area × speed<br><b>Q = π ΔP r⁴ / (8 μ L)</b><br>¼ × ¼ = <b>1/16</b>'),'ΔP push · L length · μ how thick the blood is (viscosity)','At rest you may feel nothing. On the stairs: <b>chest pain</b>.')}</div></div>`,'For a short narrowing, the same flow must instead squeeze through faster. See the next page.')
+}
+ex('Med','A narrow heart valve',4,'The aortic valve opens to only <b>half</b> its radius. Same blood per beat. Normal speed is <b>1 m/s</b>.<br>How much extra pressure must the heart make?',k=>{
+ let g=p('M20 90H290L330 175H370L410 110H690V330H410L370 265H330L290 350H20Z','#fbe3df','#9c5146',5)+t(120,70,'heart (LV)',{b:1,a:'middle'})+t(560,90,'aorta (120 mmHg)',{b:1,a:'middle'})+t(350,150,'valve',{b:1,a:'middle',c:RED})
+ for(const y of [160,220,280])g+=ar(70,y,190,y,BLUE,6)
+ g+=ar(300,220,470,220,RED,k>1?16:8)
+ if(k>0)g+=t(350,335,'area ¼',{a:'middle',b:1,c:RED,s:22})
+ if(k>1)g+=t(490,205,'4 m/s',{b:1,c:RED,s:30})+t(130,325,'1 m/s',{a:'middle',c:BLUE,b:1,s:22})
+ if(k>0)g+=t(350,30,'A_{1} v_{1} = A_{2} v_{2}',{a:'middle',b:1,s:26,c:BLUE})
+ if(k>2)g+=t(350,382,k>3?'ΔP ≈ 4 v² = 4 × 4² = 64 mmHg':'ΔP = ½ ρ v² ≈ 4 v²',{a:'middle',b:1,s:25,c:GREEN})
+ if(k>3)g+=t(350,418,'LV must reach 120 + 64 = 184 mmHg',{a:'middle',b:1,s:25,c:RED})
+ return svg(g)},['Half the radius → area ½ × ½ = <b>¼</b>.','Same blood through ¼ of the area → <b>4 times faster</b> = 4 m/s.','Bernoulli: fast blood needs extra push. ΔP = ½ ρ v² ≈ <b>4 v²</b> (v in m/s, answer in mmHg).'],
+ '4 × 4 × 4 = <b>64 mmHg</b> (normal: 4). Again <b>16 times</b>! The heart loop gets much taller.','½ × 1,060 × 4² = 8,480 Pa ≈ 64 mmHg. Doctors measure v with ultrasound and use 4v² every day.')
+{
+ const A=x=>1-.6*Math.exp(-(((x-.42)/.1)**2)),sg=x=>1/(1+Math.exp(-(x-.5)/.025))
+ const press=(x,i)=>Math.max(15,100-16.2*[.5,1,1.05][i]*(1/A(x)**2-1)-[18,42,72][i]*sg(x))
+ lab('Engineer','Pull harder, but no more flow',{tabs:['Gentle','Bubbles','Choked'],print:2,draw:i=>{
+  const X=x=>40+x*620,Y=b=>400-b*1.75,top=range(0,1,80).map(x=>[X(x),85-55*A(x)]),bot=range(0,1,80).map(x=>[X(x),85+55*A(x)])
+  let g=`<polygon points="${[...top,...bot.slice().reverse()].map(q=>q.join(',')).join(' ')}" fill="#cfe9f8"/>`+poly(top,INK,5)+poly(bot,INK,5)+ar(60,85,130,85,BLUE,6)+ar(X(.36),85,X(.36)+[70,95,95][i],85,BLUE,8)
+  if(i)for(let k=0;k<[0,9,26][i];k++)g+=c(X(.42)+(i===1?((k*37)%75):((k*53)%330)),85+((k*29)%44-22)*(i===2&&k>8?1.8:.8),i===2?7:5,'#fff',BLUE,2)
+  if(i===1)g+=t(X(.5),168,'bubbles pop here',{c:RED,b:1})
+  g+=ar(40,400,40,205,INK,2)+ar(40,400,685,400,INK,2)+t(48,205,'pressure',{s:17})+l(40,Y(15),660,Y(15),ORANGE,3,'8 7')+t(655,392,'water vapour pressure',{a:'end',c:ORANGE,s:17,b:1})+poly(range(0,1,160).map(x=>[X(x),Y(press(x,i))]),BLUE,6)+t(X(.42),425,'narrow part',{a:'middle',s:17})+l(X(.6),Y(100),676,Y(100),GREY,2,'5 6')+ar(672,Y(100),672,Y(press(1,i))-2,RED,3)+t(684,Y(100-[9,21,36][i])+6,'ΔP',{c:RED,b:1})+t(690,18,'pull →',{a:'end',c:BLUE,b:1})
+  return {g,s:[side('Narrow = fast = low pressure','In the narrow part water is fast, so its pressure drops. Then part of it comes back.',m('Pull harder = <b>lower</b> pressure at the exit.<br>Bigger difference ΔP → more flow.')),side('Water boils while cold','Pressure touches the <b>water vapour pressure</b>, so water turns to vapour. When the bubbles pop, they damage metal.',m('This is <b>cavitation</b>. It can also happen on artificial heart valves.')),side('Choked','Bubbles fill the gap. Pull harder and <b>no more</b> goes through.',m('Flow has reached its limit.'),'Your airways do something similar: when you blow out as hard as you can, they squeeze shut and flow stops rising.')][i]}}},'Idea from J. Monsen, Valin blog. Blood vessels choke in a different way (soft walls), not by boiling.')
+}
+/* ================= 11 breathing and drain ================= */
+topic='Chest drain'
+const chest=(q,air,o={})=>`<g transform="${o.tf||''}">`+p('M168 74C65 60 25 156 34 348Q143 307 257 364L257 119Q225 72 168 74',air?'#b8def6':'#f3e2d8','#916755',7)+p('M278 48V136L205 174','none','#876053',27)+p('M278 48V136L205 174','none','#fff',18)+`<g transform="translate(235 171) scale(${q}) translate(-235 -171)">`+p('M164 82C70 74 37 159 43 335Q145 295 248 351L248 207Q215 189 229 155L248 128Q219 79 164 82','#e69a8e','#a75549',3)+p('M237 158L171 190L126 270M174 189L135 138M173 191L202 256','none','#fff',9)+'</g></g>'
+{
+ const st=[[0,-5,.93,'Rest','No air moves. But the lung stays open. Why? Outside it, pressure is lower: it is <b>pulled open</b>.'],[-1,-7,.97,'Breathe in','The chest gets bigger. Pressure in the lung falls below the room, so <b>air comes in</b>.'],[0,-8,1,'Lung is full','Air stops. The pull is strongest now.'],[1,-6,.96,'Breathe out','The lung shrinks like a balloon. Pressure inside goes up, so <b>air goes out</b>.']]
+ lab('Med','What keeps your lung open?',{tabs:st.map(q=>q[3]),draw:i=>{const [L,Q,q]=st[i]
+  const g=chest(q,false,{tf:'translate(10 0)'})+(i===1?ar(288,8,288,60,BLUE,7):i===3?ar(288,60,288,8,ORANGE,7):'')+c(140,205,30,'#fff',RED,3)+t(140,213,(L>0?'+':'')+L,{a:'middle',b:1,s:25,c:RED})+l(170,205,385,140,RED,2,'5 5')+t(392,132,'inside the lung',{c:RED,b:1})+t(392,158,(L>0?'+':'')+L+' cmH₂O',{c:RED,b:1,s:24})+l(50,280,385,262,BLUE,2,'5 5')+c(48,280,8,BLUE)+t(392,250,'thin gap around it',{c:BLUE,b:1})+t(392,276,Q+' cmH₂O',{c:BLUE,b:1,s:24})+t(392,300,'called the pleural space',{s:17})+r(385,330,290,66,'#e6f5ec',GREEN,3,10)+t(530,358,`pull = ${L} − (${Q})`,{a:'middle',b:1,c:GREEN})+t(530,385,`= ${L-Q} cmH₂O`,{a:'middle',b:1,c:GREEN,s:22})
+  return {g,s:side(st[i][3],st[i][4],m('<b>2 simple rules</b><br>Air goes from high to low pressure.<br>The lung stays open while the gap is lower.'))}}},'Room pressure = 0. A minus sign means lower than the room. 1 cmH₂O = the pressure under 1 cm of water ≈ 98 Pa.')
+}
+lab('Med','Pneumothorax · air gets into the gap',{tabs:['Healthy','A small hole','Collapsed'],print:2,draw:i=>{const P=[-5,-2,0][i],q=[.93,.74,.48][i]
+ const g=chest(q,i>0,{tf:'translate(10 0)'})+(i?ar(6,205,70,225,RED,6)+t(4,190,'air',{c:RED,b:1}):'')+(i?t(i>1?95:62,i>1?250:320,'air',{b:1,c:BLUE,s:22}):'')+t(370,110,'pressure in the gap',{b:1,c:BLUE})+t(370,150,P+' cmH₂O',{b:1,s:30,c:BLUE})+t(370,230,'pull on the lung',{b:1,c:GREEN})+t(370,270,`0 − (${P}) = ${-P}`,{b:1,s:32,c:GREEN})+r(370,300,-P*50,26,GREEN,'none',0,4)
+ return {g,s:[side('The gap pulls the lung open','No air in the gap. Pressure there is −5.'),side('Air leaks in','From a cut in the chest, or from a weak spot on the lung. The pull gets weaker.'),side('No pull, no open lung','The lung shrinks like a balloon. The patient is short of breath.',m('<b>pneumo</b> = air, <b>thorax</b> = chest'))][i]+(i<2?m('Watch the pull: '+(-P)+' cmH₂O'):'<p>To fix it: take the air <b>out</b> of the gap.</p>')}}},'Sometimes air can enter but not leave. Then pressure rises above the room. This is a tension pneumothorax, an emergency.')
+ex('Med','Find the air',2,'A real CT scan. Air is <b>black</b>. Healthy lung has thin white lines (vessels).<br>Which side has air <b>outside</b> the lung?',k=>svg(`<image href="images/lung4.png" x="110" y="0" height="428" width="450"/>`+(k>0?poly([[248.2,70.0],[235.0,75.5],[221.2,78.8],[211.2,85.5],[201.2,96.2],[193.8,106.2],[187.0,115.5],[182.0,125.0],[179.2,137.5],[179.8,150.0],[182.5,160.0],[188.0,169.0],[177.0,173.2],[169.5,182.0],[167.8,192.5],[169.0,205.0],[166.5,218.0],[160.0,223.8],[154.8,233.8],[151.0,247.5],[149.8,262.5],[151.0,276.2],[158.2,287.5],[170.0,295.5]],'#ffd84d',3.5,'none','8 5')+poly([[150.0,326.5],[170.0,313.0],[192.5,296.5],[206.2,287.8],[230.0,287.0],[245.0,281.5],[260.0,291.2],[263.5,307.5],[285.0,323.0],[307.5,334.0],[322.5,337.5]],'#ffd84d',3.5,'none','8 5')+t(100,95,'edge of the lung',{c:ORANGE,b:1,a:'end',s:16})+ar(102,98,176,133,ORANGE,3):'')+(k>1?t(100,205,'air in the gap',{a:'end',c:RED,b:1,s:16})+ar(102,205,157,213,RED,4)+t(565,205,'healthy side',{c:GREEN,b:1,s:16}):'')),
+ ['Follow the white lines outward. On one side they stop too early.'],'The side on <b>your left</b>. It is the patient’s right: we look at the patient face to face.','CT: Robertolyra, CC BY-SA 4.0.')
+{
+ const S=[['Just a tube?','Breathe in: pressure in the chest is lower than the room.',m('Room air is <b>sucked in</b>. Worse!'),0,-4],['Put the end under water','2 cm deep. Breathe in: water is pulled up the tube.',m('Water moves, but <b>no air</b> gets back in.'),1,-4],['Breathe out or cough','Pressure in the gap goes above 2 cmH₂O.',m('Air pushes the water down and <b>bubbles out</b>.'),1,5]]
+ lab('Med','Let the air out, but never back in',{tabs:['1 Open tube','2 Breathe in','3 Breathe out'],print:2,draw:i=>{const [,,,wat,P]=S[i],cm=24,sf=300,tip=sf+2*cm,lev=P>2?tip:sf+P*cm
+  let g=chest(P<0?.66:.62,true,{tf:'translate(292 10) scale(-1 1)'})
+  const tube=wat?`M226 262L290 168H520V${tip}`:'M226 262L290 168H470'
+  if(wat)g+=r(430,sf,190,105,'#bfe3f7')+p('M430 225V405H620V225','none','#4a5b6b',5)
+  g+=p(tube,'none','#4a5b6b',24)+p(tube,'none','#fff6d8',16)
+  if(wat&&P<0)g+=r(512,lev,16,tip-lev,'#6cb8e6')
+  if(wat)g+=t(636,sf+8,'water',{c:BLUE})+l(545,sf,545,tip,INK,2)+t(552,sf+34,'2 cm',{b:1})+t(636,240,'open to',{s:16})+t(636,260,'the room',{s:16})
+  if(wat&&P>2)for(let k=0;k<5;k++)g+=`<circle cx="534" cy="${tip+6-k*9}" r="7" fill="#fff" stroke="${BLUE}" stroke-width="2"><animate attributeName="cy" values="${tip+8};${sf+3}" dur="1.3s" begin="-${k*.26}s" repeatCount="indefinite"/></circle>`
+  g+=i===0?ar(600,168,482,168,RED,8)+t(545,140,'room air goes in ✗',{a:'middle',c:RED,b:1}):P<0?ar(560,250,560,205,BLUE,5)+t(574,205,'water rises',{c:BLUE,b:1})+t(400,140,'no air comes back ✓',{a:'middle',c:GREEN,b:1}):ar(330,140,450,140,GREEN,7)+t(400,122,'air goes out ✓',{a:'middle',c:GREEN,b:1})
+  g+=t(60,415,'pressure in the gap: '+(P>0?'+':'')+P+' cmH₂O',{b:1,c:P>0?RED:BLUE})
+  return {g,s:side(S[i][0],S[i][1],S[i][2],i?'Water is a <b>one-way door</b>. It costs nothing and never breaks.':'We need a one-way door.')}}},'To push air out, pressure must beat the water above the tip: 2 cm deep means more than 2 cmH₂O. This is called a water seal.')
+ const bot=(x,sf,co,on,n,s)=>r(x,sf,120,385-sf,co)+p(`M${x} 200V385H${x+120}V200Z`,'none',on?ORANGE:'#4a5b6b',on?6:4)+r(x-4,190,128,14,'#7b8b99','none',0,3)+t(x+60,412,n+' '+s,{a:'middle',b:1,c:on?ORANGE:INK,s:18})
+ const tb=d=>p(d,'none','#4a5b6b',15)+p(d,'none','#fff6d8',9)
+ lab('Med','The real drain has three rooms',{tabs:['1 Collect','2 Water door','3 Limit the pull'],print:2,draw:i=>{
+  let g=`<g transform="translate(0 85) scale(.52)">${chest(.66,true,{tf:'translate(292 0) scale(-1 1)'})}</g>`+t(75,60,'patient',{a:'middle',b:1})
+  g+=bot(180,330,'#d9706a',i===0,1,'fluid')+tb('M120 218L158 140H215V240')+ar(215,250,215,315,RED,4)
+  if(i===0)g+=tb('M265 240V140H330')+t(348,146,'to room 2')
+  if(i>0){g+=bot(350,320,'#bfe3f7',i===1,2,'water door')+tb('M265 240V140H385V346');for(let k=0;k<4;k++)g+=`<circle cx="398" cy="340" r="5" fill="#fff" stroke="${BLUE}" stroke-width="2"><animate attributeName="cy" values="348;322" dur="1.2s" begin="-${k*.3}s" repeatCount="indefinite"/></circle>`
+   g+=l(402,320,402,346)+t(408,340,'2 cm',{s:15,b:1})+tb(i===1?'M440 240V140H500':'M440 240V140H550V240')+(i===1?t(520,146,'air out'):'')}
+  if(i>1){g+=bot(520,240,'#bfe3f7',true,3,'pull limit')+tb('M578 85V365')+tb('M615 225V140H672')+t(578,72,'room air',{a:'middle',s:16})+t(690,122,'wall suction',{a:'end',s:16})+l(598,240,598,365)+t(603,310,'20',{s:15,b:1})+t(603,326,'cm',{s:15,b:1})
+   for(let k=0;k<4;k++)g+=`<circle cx="566" cy="300" r="5" fill="#fff" stroke="${BLUE}" stroke-width="2"><animate attributeName="cy" values="362;244" dur="1.6s" begin="-${k*.4}s" repeatCount="indefinite"/></circle>`}
+  return {g,s:[side('Room 1 · collect','Blood and fluid fall down and stay here.',m('We can read <b>how much</b> came out.')),side('Room 2 · the water door','Tube tip 2 cm under water. Air bubbles out and cannot come back.',m('Bubbles here = air is still leaving the chest.')),side('Room 3 · not too strong','Wall suction helps to pull. If it pulls too hard, room air bubbles in and stops it.',m('20 cm of water → pull is never stronger than <b>−20 cmH₂O</b>'),'Only water depth sets the pull. That is physics you know.')][i]}},credit:'Simplified drawing of the classic three-bottle system'},'Pressure under water = ρ g h. 20 cm of water ≈ 2 kPa.')
+ lab('Med','The same three rooms in one box',{tabs:['1 Collect','2 Water door','3 Limit the pull'],print:1,draw:i=>{const B=[[136,108,104,200],[74,238,44,60],[70,112,42,80]]
+  const g=`<image href="images/tube6.png" x="0" y="0" width="336" height="427"/>`+B.map((b,k)=>r(b[0],b[1],b[2],b[3],k===i?'#ffd84d66':'none',k===i?RED:'#c46623',k===i?5:2,6)).join('')+l(B[i][0]+B[i][2],B[i][1]+30,410,150,RED,3)+c(440,150,32,RED)+t(440,161,i+1,{a:'middle',b:1,s:32,c:'#fff'})+t(485,145,['Fluid','Water door','Pull limit'][i],{b:1,s:26})+t(485,175,['read the scale in mL','watch for bubbles','set with a dial'][i],{s:20})
+  return {g,s:[side('Tall columns','Fluid fills the columns from right to left.'),side('Blue water at the bottom','Look here first when you visit the patient.'),side('A dial, not a bottle','This box uses a spring valve in place of the 20 cm of water. The job is the same.')][i]+m('Always keep the box <b>below the chest</b>.')}},credit:'Drawing: British Columbia Institute of Technology, CC BY-SA 4.0 · coloured marks added'},'Tubes at the bedside look complicated. Find rooms 1, 2 and 3 and it becomes simple.')
+}
+ex('Med','You check the water door. What does it tell you?',4,'Four patients, each with a tube 2 cm under water. Which one is <b>normal</b>, still <b>leaking air</b>, maybe <b>blocked</b>, or <b>in danger</b>?',k=>{
+ const b=(x,y,n,s,f,a)=>{const lev=f==='swing'?y+45:f==='danger'?y+30:y+90
+  let g=r(x,y,335,205,'#fbfdff','#b9cbe0',2,12)+t(x+14,y+32,n,{b:1,s:26,c:BLUE})+t(x+46,y+30,s,{s:18})
+  g+=r(x+110,y+110,115,62,'#bfe3f7')+p(`M${x+110} ${y+65}V${y+172}H${x+225}V${y+65}`,'none','#4a5b6b',4)+p(`M${x+165} ${y+48}V${y+145}`,'none','#4a5b6b',17)+p(`M${x+165} ${y+48}V${y+145}`,'none','#fff6d8',11)
+  if(f==='swing')g+=r(x+159.5,y+80,11,65,'#6cb8e6')+ar(x+190,y+100,x+190,y+65,BLUE,3)+ar(x+205,y+65,x+205,y+100,BLUE,3)
+  if(f==='still')g+=r(x+159.5,y+110,11,35,'#6cb8e6')
+  if(f==='bub')for(let j=0;j<4;j++)g+=c(x+182+j%2*9,y+142-j*10,5,'#fff',BLUE)
+  if(f==='danger')g+=r(x+159.5,y+48,11,97,'#6cb8e6')+t(x+300,y+110,'chest',{a:'middle',s:16})+t(x+300,y+128,'is lower',{a:'middle',s:16})+ar(x+300,y+140,x+300,y+180,RED,5)
+  return g+(k>a?t(x+168,y+197,{swing:'NORMAL',bub:'STILL LEAKING',still:'BLOCKED?',danger:'DANGER'}[f],{a:'middle',b:1,c:{swing:GREEN,bub:ORANGE,still:RED,danger:RED}[f],s:19}):'')}
+ return svg(b(5,5,'A','water moves with breathing','swing',0)+b(355,5,'B','bubbles with each cough','bub',1)+b(5,220,'C','nothing moves at all','still',2)+b(355,220,'D','box lifted above the bed','danger',2))},
+ ['Breathing changes the pressure in the chest. If the tube is open, the water must <b>follow the breath</b>.','Bubbles can only be air that comes from the chest.'],
+ '<b>C:</b> the tube is bent or blocked, or the lung is fully open again: check the patient. <b>D:</b> water runs downhill, back into the chest. Keep the box low!','Teaching idea only. Real care follows the hospital protocol.')
+/* ================= 13 end ================= */
+topic='Wrap up'
+{
+ const Q=[['Wait until the thermometer stops','0th law'],['Food in = work + heat + fat','1st law'],['Coffee cools, never heats itself','2nd law'],['Spray can feels cold','adiabatic'],['Closed can in the sun','isochoric'],['Rice pot with a loose lid','isobaric'],['Trapped air in a warm body','isothermal'],['Area inside a PV loop','net work'],['Vessel with half the radius','flow × 1/16'],['Tube 2 cm under water','one-way door for air']]
+ add('','Before you go · say the word',`<div class="cards quiz" style="grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:22px">${Q.map(([a,b])=>`<button data-a="${b}">${a} → <i>?</i></button>`).join('')}</div>`,'Click a line to check it.',root=>{
+  const bs=[...root.querySelectorAll('.quiz button')],on=(b,v)=>{b.dataset.on=v?1:'';b.lastElementChild.outerHTML=v?`<b>${b.dataset.a}</b>`:'<i>?</i>'}
+  bs.forEach(b=>b.onclick=()=>on(b,!b.dataset.on));root.printView=()=>bs.forEach(b=>on(b,true))})
+}
+add('','Sources and thanks',`<div class="side" style="font-size:20px;line-height:1.5"><p><b>Pictures</b> (Wikimedia Commons): Bursa spit, Eaeeae, CC BY-SA 3.0 · Newcomen engine, Emoscopes, CC BY 2.5 · Rocket and Joule machine, public domain · Four-stroke engine, Zephyris, CC BY-SA 3.0 · Cardiac cycle, OpenStax College, CC BY 3.0 · CT, Robertolyra, CC BY-SA 4.0 · Chest drain box, BC Institute of Technology, CC BY-SA 4.0 · Cyclist chart and Pogačar’s ride: from the web, for class use. Full list with links: <a href="credits.html">credits.html</a>. All other drawings were made for this class.</p>
+<p><b>Problems and ideas:</b> Jaan Kalda, <i>Thermodynamics</i> (2019), problem 73 (tornado) · Halliday, Resnick and Walker, <i>Fundamentals of Physics</i>, ch. 18–20 · J. Monsen, <a href="https://www.valin.com/resources/blog/control-valve-liquid-flow-choked-flow-cavitation-flashing">choked flow, cavitation and flashing</a> · Car efficiency: <a href="https://www.energy.gov/node/4844725">US Department of Energy</a> · Stairs: Teh and Aziz (2002) · Pogačar’s ride: <a href="https://cyclingweekly.com/news/tadej-pogacars-monster-415-watts-ftp-on-six-hour-plus-worlds-prep-ride">Cycling Weekly</a>.</p>
+<p><b>Watch at home:</b> <a href="https://www.youtube.com/watch?v=45QwH_eV3mI">Joule’s experiment</a> · <a href="https://www.youtube.com/watch?v=5yOhSIAIPRE&t=113s">Mechanical equivalent of heat</a> · <a href="https://www.youtube.com/watch?v=g3VTqMjg5d4">Chest drainage</a>.</p>
+<p><b>Thank you:</b> Nawaporn Chalermsuk, MD, for the idea of adding the chest drain to this lecture.</p>
+<p>Numbers in the examples are rounded for learning. They are not for treating patients.</p></div>`)
+/* ---------- deck ---------- */
+const stage=document.getElementById('stage'),nav=document.getElementById('nav'),jump=document.getElementById('jump')
+const LOGO='<div class="logo"><div class="dots"><span></span><span></span><span></span><span></span></div>MDKMITL</div>'
+DECK.forEach((d,i)=>{
+ const s=document.createElement('section');s.className='slide'
+ s.innerHTML=(d.title?`<div class="top">${d.tag?`<span class="tag ${d.tag}">${d.tag}</span>`:''}<span>${d.topic}</span></div><h2>${d.title}</h2>`:'')+d.html+
+ (d.note?`<aside class="notes">${d.note}</aside>`:'')+LOGO+`<div class="footer">17616022 APPLIED PHYSICS AND MATHEMATICS FOR HEALTH SCIENCES 2/2026<span class="pageno">${i+1}</span></div>`
+ stage.insertBefore(s,nav);d.el=s
+ jump.add(new Option(`${i+1}  ${d.topic}${d.title?" · "+d.title.replace(/<[^>]+>/g,""):""}`,i))
+ d.init?.(s)
+})
+const slides=DECK.map(d=>d.el);let cur=0
+const hasNote=()=>!!DECK[cur].note
+function renderNotes(){const b=document.getElementById('notes-btn');b.disabled=!hasNote();b.classList.toggle('on',hasNote()&&document.body.classList.contains('show-notes'))}
+function toggleNotes(){if(hasNote()){document.body.classList.toggle('show-notes');renderNotes()}}
+function show(i){
+ slides[cur].stop?.();document.body.classList.remove('show-notes')
+ cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('active',k===cur))
+ jump.value=cur;renderNotes();history.replaceState(null,'','#'+(cur+1))
+}
+function fit(){stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`}
+addEventListener('resize',fit)
+addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1))
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(['INPUT','SELECT'].includes(e.target.tagName))return
+ if(e.target.tagName==='BUTTON'&&e.key===' ')return
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}
+ if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+ if(e.key==='n'||e.key==='N')toggleNotes()
+ if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+})
+document.getElementById('prev').onclick=()=>show(cur-1)
+document.getElementById('next').onclick=()=>show(cur+1)
+document.getElementById('notes-btn').onclick=toggleNotes
+jump.onchange=()=>{show(+jump.value);jump.blur()}
+fit();show((parseInt(location.hash.slice(1))||1)-1)
+if(location.search.includes('print')){document.body.classList.add('print');slides.forEach(s=>s.printView?.())}
+</script>
+</body>
+</html>
